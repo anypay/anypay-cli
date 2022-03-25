@@ -1,13 +1,15 @@
 {
   "name": "anypay-cli",
-  "version": "0.0.1",
+  "version": "0.0.0-development",
   "description": "",
   "main": "dist/index.js",
   "bin": {
     "anypay-cli": "dist/bin/anypay-cli.js"
   },
   "scripts": {
-    "anypayx": "ts-node src/bin/anypay-cli.ts"
+    "anypayx": "ts-node src/bin/anypay-cli.ts",
+    "commit": "cz",
+    "semantic-release": "semantic-release"
   },
   "keywords": [],
   "author": "Steven Zeiler",
@@ -26,11 +28,16 @@
     "ws": "^8.5.0"
   },
   "devDependencies": {
-    "cz-conventional-changelog": "^3.3.0"
+    "cz-conventional-changelog": "^3.3.0",
+    "semantic-release": "^19.0.2"
   },
   "config": {
     "commitizen": {
       "path": "./node_modules/cz-conventional-changelog"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/anypay/anypay-cli.git"
   }
 }
