@@ -7,17 +7,45 @@ import io, { Socket } from 'socket.io-client'
 
 type Integer = number;
 
-export async function token(email: string, password: string): Promise<string> {
+import { API_BASE } from './http'
 
-  let resp = await axios({
-    method: 'POST',
-    url: 'https://api.anypayinc.com/v1/api/account/login',
-    data: {
-      email, password 
-    }
-  })
+export enum versions {
+  v1 = 'v1',
+  v0 = 'v0'
+}
 
-  return resp.data.accessToken
+export async function token(email: string, password: string, version: versions= versions.v1): Promise<string> {
+
+  switch(version) {
+
+    case versions.v1:
+
+      var resp = await axios({
+        method: 'POST',
+        url: `${API_BASE}/v1/api/account/login`,
+        data: {
+          email, password 
+        }
+      })
+
+      return resp.data.accessToken
+
+    case versions.v0:
+
+      var resp = await axios({
+        method: 'POST',
+        url: `${API_BASE}/access_tokens`,
+        auth: {
+          username: email, password 
+        }
+      })
+
+      return resp.data.uid
+
+    default:
+      throw new Error('invalid version')
+      break;
+  }
 
 }
 
@@ -68,7 +96,7 @@ class Client {
 
     this.token = token;
 
-    this.socket = io('http://localhost:8001', {
+    this.socket = io('http://localhost:8090', {
       extraHeaders: {
         Authorization: `Bearer ${token}`
       }
@@ -93,3 +121,6 @@ class Client {
 
 }
 
+import * as payments from './payments'
+
+export { payments }
