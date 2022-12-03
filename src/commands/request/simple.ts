@@ -1,8 +1,12 @@
-import {Command, Flags} from '@oclif/core'
+import {Command, Flags, CliUx} from '@oclif/core'
 
 import { init } from 'anypay'
 
 import Anypay from 'anypay'
+
+const QRCode = require('qrcode-terminal')
+
+const axios = require('axios')
 
 export default class RequestSimple extends Command {
   static description = 'Request Payment for a Specific Coin to a Single Address'
@@ -67,7 +71,7 @@ export default class RequestSimple extends Command {
 
     }
 
-    const result = await anypay.request([{
+    const result: any = await anypay.request([{
       currency: flags.asset,
       to: [{
         address: flags.to,
@@ -77,7 +81,36 @@ export default class RequestSimple extends Command {
     }],
     options)
 
-    this.log(JSON.stringify(result))
+    const keys: any = Object.keys(result)
+
+    const rows = keys.map((row: any) => {
+      
+      console.log(keys[row])
+
+      return {
+        key: row,
+        value: result[row]
+      }
+    })
+
+
+    QRCode.generate(result.uri, (qrcode: string) => {
+      this.log(qrcode)
+
+
+    CliUx.ux.table(rows, {
+      key: {
+        minWidth: 7,
+      },
+      value: {
+        minWidth: 7
+      }
+    }, {
+      printLine: this.log.bind(this),
+      ...flags, // parsed flags
+    })
+
+    })
 
     return result
   }

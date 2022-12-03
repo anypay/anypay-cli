@@ -1,7 +1,7 @@
 {
   "name": "anypay-cli",
-  "version": "0.1.1",
-  "description": "Enterprise Payments Command Line Interface",
+  "version": "0.2.0",
+  "description": "Anypay Enterprise Payments Platform CLI",
   "author": "anypay",
   "bin": {
     "anypay": "./bin/run"
@@ -20,7 +20,8 @@
     "@oclif/core": "^1.19.1",
     "@oclif/plugin-help": "^5",
     "@oclif/plugin-plugins": "^2.1.7",
-    "anypay": "^0.3.2"
+    "anypay": "^0.3.2",
+    "qrcode-terminal": "^0.12.0"
   },
   "devDependencies": {
     "@oclif/test": "^2.2.12",
@@ -49,8 +50,11 @@
     "topicSeparator": " ",
     "topics": {
       "request": {
-        "description": "Request Payment Using Payment Protocols"
+        "description": "Request Payment Using Web3 Payment Protocols"
       }
+    },
+    "macos": {
+      "identifier": "anypay"
     }
   },
   "scripts": {
