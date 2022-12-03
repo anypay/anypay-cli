@@ -51,9 +51,7 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
       const keys: any = Object.keys(invoice)
 
       const rows = keys.map((row: any) => {
-        
-        console.log(keys[row])
-  
+          
         return {
           key: row,
           value: invoice[row]

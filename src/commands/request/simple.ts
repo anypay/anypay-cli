@@ -85,8 +85,6 @@ export default class RequestSimple extends Command {
 
     const rows = keys.map((row: any) => {
       
-      console.log(keys[row])
-
       return {
         key: row,
         value: result[row]
@@ -95,8 +93,8 @@ export default class RequestSimple extends Command {
 
 
     QRCode.generate(result.uri, (qrcode: string) => {
-      this.log(qrcode)
 
+      this.log(qrcode)
 
       CliUx.ux.table(rows, {
         key: {
