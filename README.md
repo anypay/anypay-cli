@@ -1,13 +1,13 @@
-oclif-hello-world
+anypay-cli
 =================
 
-oclif example Hello World CLI
+Anypay Enterprise Payments Platform CLI
 
-[![oclif](https://img.shields.io/badge/cli-oclif-brightgreen.svg)](https://oclif.io)
-[![Version](https://img.shields.io/npm/v/oclif-hello-world.svg)](https://npmjs.org/package/oclif-hello-world)
-[![CircleCI](https://circleci.com/gh/oclif/hello-world/tree/main.svg?style=shield)](https://circleci.com/gh/oclif/hello-world/tree/main)
-[![Downloads/week](https://img.shields.io/npm/dw/oclif-hello-world.svg)](https://npmjs.org/package/oclif-hello-world)
-[![License](https://img.shields.io/npm/l/oclif-hello-world.svg)](https://github.com/oclif/hello-world/blob/main/package.json)
+[![anypay](https://img.shields.io/badge/cli-oclif-brightgreen.svg)](https://anypay.dev)
+[![Version](https://img.shields.io/npm/v/anypay-cli.svg)](https://npmjs.org/package/anypay-cli)
+[![CircleCI](https://circleci.com/gh/anypay/anypay-cli/tree/main.svg?style=shield)](https://circleci.com/gh/anypay/anypay-cli/tree/main)
+[![Downloads/week](https://img.shields.io/npm/dw/anypay-cli.svg)](https://npmjs.org/package/anypay-cli)
+[![License](https://img.shields.io/npm/l/anypay-cli.svg)](https://github.com/anypay/anypay-cli/blob/main/package.json)
 
 <!-- toc -->
 * [Usage](#usage)
@@ -20,7 +20,7 @@ $ npm install -g anypay-cli
 $ anypay COMMAND
 running command...
 $ anypay (--version)
-anypay-cli/0.2.1 darwin-x64 node-v16.13.1
+anypay-cli/0.3.0 darwin-x64 node-v16.13.1
 $ anypay --help [COMMAND]
 USAGE
   $ anypay COMMAND
@@ -70,23 +70,19 @@ Request Payment for a Specific Coin to a Single Address
 
 ```
 USAGE
-  $ anypay invoice create -a <value> -c <value> -d <value> -v <value> -t <value> [--json] [-w <value>] [-r <value>]
-    [-m <value>] [-u <value>] [-k <value>]
+  $ anypay invoice create -v <value> [--json] [--log-level debug|info|warn|error] [-a <value>] [-w <value>] [-r
+    <value>] [-m <value>]
 
 FLAGS
-  -a, --asset=<value>         (required) BSV, DASH, USDC, etc
-  -c, --chain=<value>         (required) BSV, MATIC, SOL, etc
-  -d, --denomination=<value>  (required) USD, EUR, JPY, CNY, etc
-  -k, --apikey=<value>        Anypay API Key
+  -a, --api=<value>           [default: https://api.anypayx.com] API Base URL
   -m, --memo=<value>          Memo to be displayed in supported wallets
   -r, --redirect_url=<value>  URL to redirect paying user in the web checkout
-  -t, --to=<value>            (required) Address or script to receive payment
-  -u, --url=<value>           URL of Anypay API for Self-Hosting or Development
   -v, --value=<value>         (required) Amount to collect in terms of denomination
   -w, --webhook_url=<value>   URL to send invoice update webhook events
 
 GLOBAL FLAGS
-  --json  Format output as json.
+  --json                               Format output as json.
+  --log-level=(debug|info|warn|error)  Specify level for logging.
 
 DESCRIPTION
   Request Payment for a Specific Coin to a Single Address
@@ -119,7 +115,7 @@ EXAMPLES
   $ anypay login --email=ops@anypayx.com
 ```
 
-_See code: [dist/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.2.1/dist/commands/login.ts)_
+_See code: [dist/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.3.0/dist/commands/login.ts)_
 
 ## `anypay logout`
 
@@ -143,7 +139,7 @@ EXAMPLES
   $ anypay logout
 ```
 
-_See code: [dist/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.2.1/dist/commands/logout.ts)_
+_See code: [dist/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.3.0/dist/commands/logout.ts)_
 
 ## `anypay plugins`
 
@@ -381,13 +377,13 @@ Request Payment for a Specific Coin to a Single Address
 
 ```
 USAGE
-  $ anypay request simple -a <value> -c <value> -d <value> -v <value> -t <value> [--json] [-w <value>] [-r <value>]
-    [-m <value>] [-u <value>] [-k <value>]
+  $ anypay request simple -a <value> -c <value> -v <value> -t <value> [--json] [-d <value>] [-w <value>] [-r
+    <value>] [-m <value>] [-u <value>] [-k <value>]
 
 FLAGS
   -a, --asset=<value>         (required) BSV, DASH, USDC, etc
   -c, --chain=<value>         (required) BSV, MATIC, SOL, etc
-  -d, --denomination=<value>  (required) USD, EUR, JPY, CNY, etc
+  -d, --denomination=<value>  [default: USD] USD, EUR, JPY, CNY, etc
   -k, --apikey=<value>        Anypay API Key
   -m, --memo=<value>          Memo to be displayed in supported wallets
   -r, --redirect_url=<value>  URL to redirect paying user in the web checkout
