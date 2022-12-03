@@ -20,7 +20,6 @@
     "@oclif/core": "^1.19.1",
     "@oclif/plugin-help": "^5",
     "@oclif/plugin-plugins": "^2.1.7",
-    "anypay": "^0.3.2",
     "qrcode-terminal": "^0.12.0"
   },
   "devDependencies": {
