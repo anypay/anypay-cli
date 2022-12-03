@@ -19,7 +19,6 @@
   "dependencies": {
     "@oclif/core": "^1.19.1",
     "@oclif/plugin-help": "^5",
-    "@oclif/plugin-plugins": "^2.1.7",
     "anypay": "^0.3.2",
     "qrcode-terminal": "^0.12.0"
   },
@@ -44,8 +43,7 @@
     "dirname": "anypay",
     "commands": "./dist/commands",
     "plugins": [
-      "@oclif/plugin-help",
-      "@oclif/plugin-plugins"
+      "@oclif/plugin-help"
     ],
     "topicSeparator": " ",
     "topics": {
