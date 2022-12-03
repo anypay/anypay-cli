@@ -20,7 +20,7 @@ $ npm install -g anypay-cli
 $ anypay COMMAND
 running command...
 $ anypay (--version)
-anypay-cli/0.2.0 darwin-x64 node-v16.13.1
+anypay-cli/0.2.1 darwin-x64 node-v16.13.1
 $ anypay --help [COMMAND]
 USAGE
   $ anypay COMMAND
@@ -119,7 +119,7 @@ EXAMPLES
   $ anypay login --email=ops@anypayx.com
 ```
 
-_See code: [dist/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.2.0/dist/commands/login.ts)_
+_See code: [dist/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.2.1/dist/commands/login.ts)_
 
 ## `anypay logout`
 
@@ -143,7 +143,7 @@ EXAMPLES
   $ anypay logout
 ```
 
-_See code: [dist/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.2.0/dist/commands/logout.ts)_
+_See code: [dist/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.2.1/dist/commands/logout.ts)_
 
 ## `anypay plugins`
 

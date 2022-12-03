@@ -1,14 +1,13 @@
 import {Command, Flags, CliUx} from '@oclif/core'
 
-import { init } from 'anypay'
-
-import Anypay from 'anypay'
+import { loadCredentials } from '../../account'
+import { AnypayCommand } from '../../baseCommand'
 
 const QRCode = require('qrcode-terminal')
 
 const axios = require('axios')
 
-export default class RequestSimple extends Command {
+export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
   static description = 'Request Payment for a Specific Coin to a Single Address'
  
   public static enableJsonFlag = true
@@ -18,100 +17,74 @@ export default class RequestSimple extends Command {
   ]
 
   static flags = {
-    asset: Flags.string({char: 'a', description: 'BSV, DASH, USDC, etc', required: true}),
-    chain: Flags.string({char: 'c', description: 'BSV, MATIC, SOL, etc', required: true}),
-    denomination: Flags.string({char: 'd', description: 'USD, EUR, JPY, CNY, etc', required: true}),
     value: Flags.string({ char: 'v', description: 'Amount to collect in terms of denomination', required: true }),
-    to: Flags.string({ char: 't', description: 'Address or script to receive payment', required: true }),
     webhook_url: Flags.string({ char: 'w', description: 'URL to send invoice update webhook events', required: false }),
     redirect_url: Flags.string({ char: 'r', description: 'URL to redirect paying user in the web checkout', required: false }),
-    memo: Flags.string({ char: 'm', description: 'Memo to be displayed in supported wallets', required: false }),
-    url: Flags.string({ char: 'u', description: 'URL of Anypay API for Self-Hosting or Development', required: false }),
-    apikey: Flags.string({ char: 'k', description: 'Anypay API Key', required: false })
+    memo: Flags.string({ char: 'm', description: 'Memo to be displayed in supported wallets', required: false })
   }
 
   static args = []
 
   async run(): Promise<any> {
 
-    const {args, flags} = await this.parse(RequestSimple)
+    try {
 
-    var anypay = Anypay
+      const {args, flags} = await this.parse(CreateInvoice)
 
-    const options: any = {}
+      const credentials = await loadCredentials()
 
-    if (flags.webhook_url) {
+      CliUx.ux.action.start('Creating new invoice')
+  
+      const { data: { invoice } } = await axios.post(`${flags.api}/invoices`, {
+        amount: flags.value
+      }, {
+        auth: {
+          username: credentials.accessToken.uid,
+          password: ''
+        }
+      })
 
-      options['webhook_url'] = flags.webhook_url
+      invoice.payment_options = invoice.payment_options.map((option: any) => option.currency)
 
-      options['redirect_url'] = flags.redirect_url
+      CliUx.ux.action.stop()
 
-      options['memo'] = flags.memo
+      const keys: any = Object.keys(invoice)
+
+      const rows = keys.map((row: any) => {
+        
+        console.log(keys[row])
+  
+        return {
+          key: row,
+          value: invoice[row]
+        }
+      })
+  
+      QRCode.generate(invoice.uri, (qrcode: string) => {
+
+        this.log(qrcode)
+
+        CliUx.ux.table(rows, {
+          key: {
+            minWidth: 7,
+          },
+          value: {
+            minWidth: 7
+          }
+        }, {
+          printLine: this.log.bind(this),
+          ...flags, // parsed flags
+        })
+
+      })
+  
+      return invoice
+
+    } catch(error: any) {
+
+      this.error(error.message)
+
     }
 
-    if (flags.url && flags.apikey) {
-
-      anypay = init({
-        apiBase: flags.url,
-        apiKey: flags.apiKey
-      })
-
-    } else if (flags.url) {
-
-      anypay = init({
-        apiBase: flags.url,
-      })
-      
-    } else if (flags.apikey) {
-
-
-      anypay = init({
-        apiKey: flags.apikey,
-      })
-
-    }
-
-    const result: any = await anypay.request([{
-      currency: flags.asset,
-      to: [{
-        address: flags.to,
-        amount: parseFloat(flags.value),
-        currency: flags.denomination
-      }]
-    }],
-    options)
-
-    const keys: any = Object.keys(result)
-
-    const rows = keys.map((row: any) => {
-      
-      console.log(keys[row])
-
-      return {
-        key: row,
-        value: result[row]
-      }
-    })
-
-
-    QRCode.generate(result.uri, (qrcode: string) => {
-      this.log(qrcode)
-
-
-    CliUx.ux.table(rows, {
-      key: {
-        minWidth: 7,
-      },
-      value: {
-        minWidth: 7
-      }
-    }, {
-      printLine: this.log.bind(this),
-      ...flags, // parsed flags
-    })
-
-    })
-
-    return result
   }
 }

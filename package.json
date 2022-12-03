@@ -1,6 +1,6 @@
 {
   "name": "anypay-cli",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Anypay Enterprise Payments Platform CLI",
   "author": "anypay",
   "bin": {

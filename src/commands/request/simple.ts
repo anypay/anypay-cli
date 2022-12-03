@@ -20,7 +20,7 @@ export default class RequestSimple extends Command {
   static flags = {
     asset: Flags.string({char: 'a', description: 'BSV, DASH, USDC, etc', required: true}),
     chain: Flags.string({char: 'c', description: 'BSV, MATIC, SOL, etc', required: true}),
-    denomination: Flags.string({char: 'd', description: 'USD, EUR, JPY, CNY, etc', required: true}),
+    denomination: Flags.string({char: 'd', description: 'USD, EUR, JPY, CNY, etc', required: false, default: 'USD'}),
     value: Flags.string({ char: 'v', description: 'Amount to collect in terms of denomination', required: true }),
     to: Flags.string({ char: 't', description: 'Address or script to receive payment', required: true }),
     webhook_url: Flags.string({ char: 'w', description: 'URL to send invoice update webhook events', required: false }),
@@ -98,17 +98,17 @@ export default class RequestSimple extends Command {
       this.log(qrcode)
 
 
-    CliUx.ux.table(rows, {
-      key: {
-        minWidth: 7,
-      },
-      value: {
-        minWidth: 7
-      }
-    }, {
-      printLine: this.log.bind(this),
-      ...flags, // parsed flags
-    })
+      CliUx.ux.table(rows, {
+        key: {
+          minWidth: 7,
+        },
+        value: {
+          minWidth: 7
+        }
+      }, {
+        printLine: this.log.bind(this),
+        ...flags, // parsed flags
+      })
 
     })
 
