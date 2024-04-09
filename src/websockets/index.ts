@@ -1,12 +1,90 @@
 import { z } from "zod"
+import { WebSocket } from "ws"
+import { EventEmitter } from 'events'
+
+class WebsocketSession extends EventEmitter {
+    websocket: WebSocket
+    props: {
+        url: string,
+        auth: {
+            token: string
+        }
+    }
+
+    constructor(props: {
+        url: string,
+        auth: {
+            token: string
+        }
+    }) {
+
+        super()
+        this.props = props;
+
+        this.websocket = new WebSocket(this.props.url, {
+            headers: {
+                Authorization: `Bearer ${this.props.auth.token}`
+            }        
+        })
+
+        this.websocket.on('open', () => {        
+            this.emit('websocket.connected')
+        })
+
+        this.websocket.on('close', () => {
+            this.emit('websocket.disconnected')
+        })
+
+        this.websocket.on('error', (error: Error) => {
+            this.emit('websocket.disconnected')
+        })
+
+        this.websocket.on('message', (event: Event) => {
+            this.emit('websocket.message', event)
+        })
+    }
+    
+}
 
 class BaseSubscription {
+    session: WebsocketSession;
+    options: BaseSubscribeOptions;
 
     onConnectedHandlers: WebsocketConnectedHandler[] = []
     onDisconnectedHandlers: WebsocketDisconnectedHandler[] = []
     onReconnectingHandlers: WebsocketReconnectingHandler[] = []
+    onWebsocketConnectedHandlers: WebsocketSessionConnectedHandler[] = []
+
     onCloseHandlers: WebsocketCloseHandler[] = []
     onErrorHandlers: ErrorHandler[] = []
+    onMessageHandlers: MessageHandler[] = []
+
+    constructor(options: BaseSubscribeOptions) {
+        this.options = options
+        this.session = new WebsocketSession({
+            url: options.websocket?.url || 'wss://wss.anypayx.com',
+            auth: {
+                token: options.websocket?.auth.token
+            }
+        })
+        this.session.on('websocket.connected', () => {
+            this.onConnectedHandlers.forEach(handler => handler())
+        })
+        this.session.on('websocket.disconnected', () => {
+            this.onDisconnectedHandlers.forEach(handler => handler())
+        })
+        this.session.on('websocket.error', (error) => {
+            this.onErrorHandlers.forEach(handler => handler(error))
+        })
+        this.session.on('websocket.message', (message) => {
+            this.onMessageHandlers.forEach(handler => handler(message))
+        })
+    }
+
+    onMessage(handler: MessageHandler) {
+        this.onMessageHandlers.push(handler)
+        return this
+    }
     
     onError(handler: ErrorHandler) {
         this.onErrorHandlers.push(handler)
@@ -15,6 +93,11 @@ class BaseSubscription {
 
     onConnected(handler: WebsocketConnectedHandler) {
         this.onConnectedHandlers.push(handler)
+        return this
+    }
+
+    onWebsocketConnected(handler: WebsocketSessionConnectedHandler) {
+        this.onWebsocketConnectedHandlers.push(handler)
         return this
     }
 
@@ -34,11 +117,10 @@ class BaseSubscription {
     }
 }
 
-interface Event {
+type Event = events.Any & {
     topic: string;
     payload: any;
 }
-
 
 type WebsocketConnectedHandler = () => void;
 type WebsocketDisconnectedHandler = () => void;
@@ -50,9 +132,11 @@ type InvoiceCancelledHandler = (event: events.InvoiceCancelledEvent) => void;
 type PaymentConfirmingHandler = (event: events.PaymentConfirmingEvent) => void;
 type PaymentConfirmedHandler = (event: events.PaymentConfirmedEvent) => void;
 type PaymentFailedHandler = (event: events.PaymentFailedEvent) => void;
+type WebsocketSessionConnectedHandler = (event: events.WebsocketConnectedEvent) => void;
 type ErrorHandler = (error: Error) => void;
+type MessageHandler = (buffer: Buffer) => void;
 
-class InvoiceSubscription extends BaseSubscription {  
+class AppSubscription extends BaseSubscription {  
     invoicePaidHandlers: InvoicePaidHandler[] = []
     invoiceCreatedHandlers: InvoiceCreatedHandler[] = []
     invoiceCancelledHandlers: InvoiceCancelledHandler[] = []
@@ -60,6 +144,45 @@ class InvoiceSubscription extends BaseSubscription {
     paymentConfirmedHandlers: PaymentConfirmedHandler[] = []
     paymentFailedHandlers: PaymentFailedHandler[] = []
     errorHandlers: ErrorHandler[] = []
+
+    constructor(options: AppSubscribeOptions) {
+        super(options)
+
+        this.onMessage((buffer: Buffer) => {
+            try { 
+                const message = JSON.parse(buffer.toString())
+
+                switch(message.topic) {
+                    case 'invoice.paid':
+                        this.invoicePaidHandlers.forEach(handler => handler(message))
+                        break
+                    case 'invoice.created':
+                        this.invoiceCreatedHandlers.forEach(handler => handler(message))
+                        break
+                    case 'invoice.cancelled':
+                        this.invoiceCancelledHandlers.forEach(handler => handler(message))
+                        break
+                    case 'payment.confirming':
+                        this.paymentConfirmingHandlers.forEach(handler => handler(message))
+                        break
+                    case 'payment.confirmed':
+                        this.paymentConfirmedHandlers.forEach(handler => handler(message))
+                        break
+                    case 'payment.failed':
+                        this.paymentFailedHandlers.forEach(handler => handler(message))
+                        break
+                    case 'websocket.connected':
+                        this.onWebsocketConnectedHandlers.forEach(handler => handler(message))
+                        break
+                }
+
+            } catch(error) {
+
+                this.onErrorHandlers.forEach(handler => handler(error as Error))
+            }
+
+        })
+    }
 
     onInvoicePaid(handler: InvoicePaidHandler) {
         this.invoicePaidHandlers.push(handler)
@@ -92,65 +215,39 @@ class InvoiceSubscription extends BaseSubscription {
     }
 }
 
-class AppSubscription extends InvoiceSubscription {
-
-}
-class AccountSubscription extends AppSubscription {
-
-}
-
 interface BaseSubscribeOptions {
-    websocket?: {
-        url?: string
+    websocket: {
+        url?: string,
+        auth: {
+            token: string
+        }
     }
 }
 
 interface AppSubscribeOptions extends BaseSubscribeOptions {
-    app: {
-        auth: {
-            token: string
-        }
-    }
+
 }
 
 interface AccountSubscribeOptions extends BaseSubscribeOptions {
-    account: {
-        auth: {
-            token: string
-        }
-    }
+
 }
 
 interface InvoiceSubscribeOptions extends BaseSubscribeOptions {
     invoice: {
         uid: string;
-        auth?: {
+        auth: {
             token: string
         }
     }
 }
 
-export type SubscribeOptions = AppSubscribeOptions | AccountSubscribeOptions | InvoiceSubscribeOptions;
+export type SubscribeOptions = AppSubscribeOptions | AccountSubscribeOptions | InvoiceSubscribeOptions | BaseSubscription;
 
 export function subscribe(
     options: SubscribeOptions
-): AppSubscription | InvoiceSubscription | AccountSubscription {
+): AppSubscription {
 
-    if ((options as AppSubscribeOptions).app) {
-
-        return new AppSubscription()
-
-    } else if ((options as AccountSubscribeOptions).account) {
-
-        return new AccountSubscription()
-
-    } else if ((options as InvoiceSubscribeOptions).invoice) {
-
-        return new InvoiceSubscription()
-
-    }
-
-    throw new Error()
+    return new AppSubscription(options as AppSubscribeOptions)
 
 }
 
@@ -176,7 +273,25 @@ export namespace events {
       
     export type PaymentFailedEvent = z.infer<typeof PaymentFailedEvent>
 
-    export type InvoicePaidEvent = Event;
+    const InvoicePaidEvent = z.object({
+        topic: z.string().regex(/invoice.paid/),
+        payload: z.object({
+          account_id: z.number().optional(),
+          app_id: z.number().optional(),
+          invoice: z.object({
+            uid: z.string(),
+            status: z.string().regex(/paid/),
+          }),
+          payment: z.object({
+            chain: z.string(),
+            currency: z.string(),
+            txid: z.string(),
+            status: z.string()
+          })
+        })
+      })
+      
+    export type InvoicePaidEvent = z.infer<typeof InvoicePaidEvent>
 
     const InvoiceCreatedEvent = z.object({
         topic: z.string().regex(/invoice.created/),
@@ -253,7 +368,24 @@ export namespace events {
       })
       
       export type PaymentConfirmedEvent = z.infer<typeof PaymentConfirmedEvent>
+
+    const WebsocketConnectedEvent = z.object({
+        topic: z.string().regex(/websocket.connected/),
+        payload: z.object({
+            uid: z.string()
+        })
+    })
+
+    export type WebsocketConnectedEvent = z.infer<typeof WebsocketConnectedEvent>
     
+      export type Any =
+        InvoicePaidEvent |
+        InvoiceCreatedEvent |
+        InvoiceCancelledEvent |
+        PaymentConfirmingEvent |
+        PaymentConfirmedEvent |
+        PaymentFailedEvent |
+        WebsocketConnectedEvent;
     
 }
 

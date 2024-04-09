@@ -10,18 +10,20 @@ export default class SubscribeApp extends AnypayCommand<typeof SubscribeApp> {
   public static enableJsonFlag = true
 
   static examples = [
-    `anypay-cli subscribe app --auth-token=YOUR_AUTH_TOKEN | jq`
+    `anypay-cli subscribe app --auth_token=YOUR_AUTH_TOKEN | jq`
   ]
 
   static flags = {
     websocket_url: Flags.string({
         char: 'w',
+        long: 'websocket-url',
         description: 'URL of Anypay websocket server to connect',
         required: false,
         default: "wss://wss.anypayx.com"
     }),
     auth_token: Flags.string({
         char: 't',
+        long: 'auth-token',
         description: 'Auth token for your anypay app (such as wallet bot app, etc)',
         required: true
     })
@@ -36,7 +38,7 @@ export default class SubscribeApp extends AnypayCommand<typeof SubscribeApp> {
         const { auth_token, websocket_url } = flags
 
         const subscribeOptions: SubscribeOptions = {
-            app: {
+            websocket: {
                 auth: {
                     token: auth_token
                 }
@@ -45,58 +47,42 @@ export default class SubscribeApp extends AnypayCommand<typeof SubscribeApp> {
 
         if (websocket_url) {
 
-            subscribeOptions.websocket = {
+            subscribeOptions.websocket.url = websocket_url
 
-                url: websocket_url
-
-            }
         }
 
         subscribe(subscribeOptions)
 
-        .onInvoiceCreated((event: events.InvoiceCreatedEvent) => {
-
-            this.log(`New Invoice Created: ${event.payload.invoice.uid}`)
+        .onInvoiceCreated((event: events.InvoiceCreatedEvent) => {        
+            console.log(JSON.stringify(event))
         })
         .onInvoiceCancelled((event: events.InvoiceCancelledEvent) => {
 
-            this.log(`Invoice Cancelled: ${event.payload.invoice.uid}`)
+            console.log(JSON.stringify(event))
         })
         .onInvoicePaid((event: events.InvoicePaidEvent) => {
 
-            this.log(`Invoice Paid: ${event.payload.invoice_id}`)
+            console.log(JSON.stringify(event))
         })
         .onPaymentConfirming((event: events.PaymentConfirmingEvent) => {
 
-            this.log(`Payment Confirming: ${event.payload.invoice.uid}`)
+            console.log(JSON.stringify(event))
         })
         .onPaymentConfirmed((event: events.InvoiceCancelledEvent) => {
 
-            this.log(`Payment Confirmed: ${event.payload.invoice.uid}`)
+            console.log(JSON.stringify(event))
         })
         .onPaymentFailed((event: events.PaymentFailedEvent) => {
 
-            this.log(`Payment Failed: ${event.payload.invoice.uid}`)
+            console.log(JSON.stringify(event))
         })
-        .onConnected(() => {
+        .onWebsocketConnected((event: events.WebsocketConnectedEvent) => {
 
-            this.log(`Websocket Connected`)
-        })
-        .onDisconnected(() => {
-            
-            this.log(`Websocket Disconnected`)
-        })
-        .onReconnecting(() => {
-                
-            this.log(`Websocket Reconnecting`)
-        })
-        .onClose(() => {
-
-            this.log(`Subscription Closed`)
+            console.log(JSON.stringify(event))
         })
         .onError((error: Error) => {
             
-            this.log(`Error: ${error.message}`)
+            console.error(error)
         })
 
 
