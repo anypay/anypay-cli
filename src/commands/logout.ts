@@ -9,7 +9,7 @@ export default class Logout extends AnypayCommand<typeof Logout> {
   public static enableJsonFlag = true
 
   static examples = [
-    `anypay logout`
+    `anypay-cli logout`
   ]
 
   async run(): Promise<any> {

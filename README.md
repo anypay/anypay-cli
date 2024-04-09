@@ -16,34 +16,34 @@ Anypay Enterprise Payments Platform CLI
 # Usage
 <!-- usage -->
 ```sh-session
-$ npm install -g anypay-cli
-$ anypay COMMAND
+$ npm install -g @anypay/cli
+$ anypay-cli COMMAND
 running command...
-$ anypay (--version)
-anypay-cli/0.3.3 darwin-arm64 node-v18.18.2
-$ anypay --help [COMMAND]
+$ anypay-cli (--version)
+@anypay/cli/0.3.4 darwin-arm64 node-v18.18.2
+$ anypay-cli --help [COMMAND]
 USAGE
-  $ anypay COMMAND
+  $ anypay-cli COMMAND
 ...
 ```
 <!-- usagestop -->
 # Commands
 <!-- commands -->
-* [`anypay help [COMMANDS]`](#anypay-help-commands)
-* [`anypay invoice create`](#anypay-invoice-create)
-* [`anypay login`](#anypay-login)
-* [`anypay logout`](#anypay-logout)
-* [`anypay request simple`](#anypay-request-simple)
-* [`anypay subscribe app`](#anypay-subscribe-app)
-* [`anypay subscribe invoice`](#anypay-subscribe-invoice)
+* [`anypay-cli help [COMMANDS]`](#anypay-cli-help-commands)
+* [`anypay-cli invoice create`](#anypay-cli-invoice-create)
+* [`anypay-cli login`](#anypay-cli-login)
+* [`anypay-cli logout`](#anypay-cli-logout)
+* [`anypay-cli request simple`](#anypay-cli-request-simple)
+* [`anypay-cli subscribe app`](#anypay-cli-subscribe-app)
+* [`anypay-cli subscribe invoice`](#anypay-cli-subscribe-invoice)
 
-## `anypay help [COMMANDS]`
+## `anypay-cli help [COMMANDS]`
 
-Display help for anypay.
+Display help for anypay-cli.
 
 ```
 USAGE
-  $ anypay help [COMMANDS] [-n]
+  $ anypay-cli help [COMMANDS] [-n]
 
 ARGUMENTS
   COMMANDS  Command to show help for.
@@ -52,18 +52,18 @@ FLAGS
   -n, --nested-commands  Include all nested commands in the output.
 
 DESCRIPTION
-  Display help for anypay.
+  Display help for anypay-cli.
 ```
 
 _See code: [@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/v5.2.20/src/commands/help.ts)_
 
-## `anypay invoice create`
+## `anypay-cli invoice create`
 
 Request Payment for a Specific Coin to a Single Address
 
 ```
 USAGE
-  $ anypay invoice create -v <value> [-w <value>] [-r <value>] [-m <value>]
+  $ anypay-cli invoice create -v <value> [-w <value>] [-r <value>] [-m <value>]
 
 FLAGS
   -m, --memo=<value>          Memo to be displayed in supported wallets
@@ -75,18 +75,18 @@ DESCRIPTION
   Request Payment for a Specific Coin to a Single Address
 
 EXAMPLES
-  $ anypay request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
+  $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
 ```
 
-_See code: [src/commands/invoice/create.ts](https://github.com/anypay/anypay-cli/blob/v0.3.3/src/commands/invoice/create.ts)_
+_See code: [src/commands/invoice/create.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/invoice/create.ts)_
 
-## `anypay login`
+## `anypay-cli login`
 
 Authenticates with an anypay server and save your account access tokens
 
 ```
 USAGE
-  $ anypay login [-e <value>] [-p <value>] [-a <value>]
+  $ anypay-cli login [-e <value>] [-p <value>] [-a <value>]
 
 FLAGS
   -a, --api=<value>       [default: https://api.anypayx.com] API Base URL
@@ -97,35 +97,35 @@ DESCRIPTION
   Authenticates with an anypay server and save your account access tokens
 
 EXAMPLES
-  $ anypay login --email=ops@anypayx.com
+  $ anypay-cli login --email=ops@anypayx.com
 ```
 
-_See code: [src/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.3.3/src/commands/login.ts)_
+_See code: [src/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/login.ts)_
 
-## `anypay logout`
+## `anypay-cli logout`
 
 Removes account access tokens from local config file
 
 ```
 USAGE
-  $ anypay logout
+  $ anypay-cli logout
 
 DESCRIPTION
   Removes account access tokens from local config file
 
 EXAMPLES
-  $ anypay logout
+  $ anypay-cli logout
 ```
 
-_See code: [src/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.3.3/src/commands/logout.ts)_
+_See code: [src/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/logout.ts)_
 
-## `anypay request simple`
+## `anypay-cli request simple`
 
 Request Payment for a Specific Coin to a Single Address
 
 ```
 USAGE
-  $ anypay request simple -a <value> -c <value> -v <value> -t <value> [-d <value>] [-w <value>] [-r <value>] [-m
+  $ anypay-cli request simple -a <value> -c <value> -v <value> -t <value> [-d <value>] [-w <value>] [-r <value>] [-m
     <value>] [-u <value>] [-k <value>]
 
 FLAGS
@@ -144,18 +144,18 @@ DESCRIPTION
   Request Payment for a Specific Coin to a Single Address
 
 EXAMPLES
-  $ anypay request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
+  $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
 ```
 
-_See code: [src/commands/request/simple.ts](https://github.com/anypay/anypay-cli/blob/v0.3.3/src/commands/request/simple.ts)_
+_See code: [src/commands/request/simple.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/request/simple.ts)_
 
-## `anypay subscribe app`
+## `anypay-cli subscribe app`
 
 Subscribe to Event Stream for a Specific Anypay App
 
 ```
 USAGE
-  $ anypay subscribe app -t <value> [-w <value>]
+  $ anypay-cli subscribe app -t <value> [-w <value>]
 
 FLAGS
   -t, --auth_token=<value>     (required) Auth token for your anypay app (such as wallet bot app, etc)
@@ -165,18 +165,18 @@ DESCRIPTION
   Subscribe to Event Stream for a Specific Anypay App
 
 EXAMPLES
-  $ anypay-cli subscribe app --auth-token=YOUR_AUTH_TOKEN | jq
+  $ anypay-cli subscribe app --auth_token=YOUR_AUTH_TOKEN | jq
 ```
 
-_See code: [src/commands/subscribe/app.ts](https://github.com/anypay/anypay-cli/blob/v0.3.3/src/commands/subscribe/app.ts)_
+_See code: [src/commands/subscribe/app.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/subscribe/app.ts)_
 
-## `anypay subscribe invoice`
+## `anypay-cli subscribe invoice`
 
 Request Payment for a Specific Coin to a Single Address
 
 ```
 USAGE
-  $ anypay subscribe invoice -v <value> [-w <value>] [-r <value>] [-m <value>]
+  $ anypay-cli subscribe invoice -v <value> [-w <value>] [-r <value>] [-m <value>]
 
 FLAGS
   -m, --memo=<value>          Memo to be displayed in supported wallets
@@ -188,8 +188,8 @@ DESCRIPTION
   Request Payment for a Specific Coin to a Single Address
 
 EXAMPLES
-  $ anypay request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
+  $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
 ```
 
-_See code: [src/commands/subscribe/invoice.ts](https://github.com/anypay/anypay-cli/blob/v0.3.3/src/commands/subscribe/invoice.ts)_
+_See code: [src/commands/subscribe/invoice.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/subscribe/invoice.ts)_
 <!-- commandsstop -->

@@ -16,7 +16,7 @@ export default class Login extends AnypayCommand<typeof Login> {
   public static enableJsonFlag = true
 
   static examples = [
-    `anypay login --email=ops@anypayx.com`
+    `anypay-cli login --email=ops@anypayx.com`
   ]
 
   static flags = {

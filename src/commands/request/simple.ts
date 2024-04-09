@@ -14,7 +14,7 @@ export default class RequestSimple extends Command {
   public static enableJsonFlag = true
 
   static examples = [
-    `anypay request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989`,
+    `anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989`,
   ]
 
   static flags = {
