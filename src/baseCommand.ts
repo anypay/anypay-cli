@@ -8,7 +8,8 @@ enum LogLevel {
   error = 'error',
 }
 
-export type Flags<T extends typeof Command> = Interfaces.InferredFlags<typeof AnypayCommand['globalFlags'] & T['flags']>
+export type Flags<T extends typeof Command> = Interfaces.InferredFlags<typeof AnypayCommand['baseFlags'] & T['flags']>
+export type Args<T extends typeof Command> = Interfaces.InferredArgs<T['args']>
 
 export abstract class AnypayCommand<T extends typeof Command> extends Command {
 
@@ -18,23 +19,24 @@ export abstract class AnypayCommand<T extends typeof Command> extends Command {
   static enableJsonFlag = true
 
   // define flags that can be inherited by any command that extends BaseCommand
-  static globalFlags = {
-    'log-level': Flags.enum<LogLevel>({
-      summary: 'Specify level for logging.',
-      options: Object.values(LogLevel),
-      helpGroup: 'GLOBAL',
-    }),
+  static baseFlags = {
     api: Flags.string({char: 'a', description: 'API Base URL', default: 'https://api.anypayx.com'})
   }
 
   protected flags!: Flags<T>
+  protected args!: Args<T>
 
   public async init(): Promise<void> {
     await super.init()
-
-    this.credentials = await loadCredentials()
-    const {flags} = await this.parse(this.constructor as Interfaces.Command.Class)
-    this.flags = flags
+    const {args, flags} = await this.parse({
+      flags: this.ctor.flags,
+      baseFlags: super.ctor.baseFlags,
+      enableJsonFlag: this.ctor.enableJsonFlag,
+      args: this.ctor.args,
+      strict: this.ctor.strict,
+    })
+    this.flags = flags as Flags<T>
+    this.args = args as Args<T>
   }
 
   protected async catch(err: Error & {exitCode?: number}): Promise<any> {

@@ -1,4 +1,4 @@
-import {Command, Flags, CliUx} from '@oclif/core'
+import {Command, Flags, ux} from '@oclif/core'
 
 import { init } from 'anypay'
 
@@ -25,8 +25,6 @@ export default class Login extends AnypayCommand<typeof Login> {
     api: Flags.string({char: 'a', description: 'API Base URL', default: 'https://api.anypayx.com'})
   }
 
-  static args = []
-
   async run(): Promise<any> {
 
     const {args, flags} = await this.parse(Login)
@@ -34,7 +32,7 @@ export default class Login extends AnypayCommand<typeof Login> {
     var { email, password } = flags
 
     if (!email) {
-      email = await CliUx.ux.prompt('What is your anypay account email address?')
+      email = await ux.prompt('What is your anypay account email address?')
     }
 
     if (this.credentials && this.credentials.email === email) {
@@ -44,7 +42,7 @@ export default class Login extends AnypayCommand<typeof Login> {
     }
 
     if (!password) {
-      password = await CliUx.ux.prompt('What is your password? (hidden)', {type: 'hide'})
+      password = await ux.prompt('What is your password? (hidden)', {type: 'hide'})
     }
 
     try {

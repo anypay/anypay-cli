@@ -1,11 +1,11 @@
-import {Command, Flags, CliUx} from '@oclif/core'
+import {Command, Flags, ux} from '@oclif/core'
 
 import { loadCredentials } from '../../account'
 import { AnypayCommand } from '../../baseCommand'
 
-const QRCode = require('qrcode-terminal')
+import {generate} from 'qrcode-terminal'
 
-const axios = require('axios')
+import axios from 'axios'
 
 export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
   static description = 'Request Payment for a Specific Coin to a Single Address'
@@ -23,8 +23,6 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
     memo: Flags.string({ char: 'm', description: 'Memo to be displayed in supported wallets', required: false })
   }
 
-  static args = []
-
   async run(): Promise<any> {
 
     try {
@@ -33,7 +31,7 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
 
       const credentials = await loadCredentials()
 
-      CliUx.ux.action.start('Creating new invoice')
+      ux.action.start('Creating new invoice')
   
       const { data: { invoice } } = await axios.post(`${flags.api}/invoices`, {
         amount: flags.value
@@ -46,7 +44,7 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
 
       invoice.payment_options = invoice.payment_options.map((option: any) => option.currency)
 
-      CliUx.ux.action.stop()
+      ux.action.stop()
 
       const keys: any = Object.keys(invoice)
 
@@ -58,11 +56,11 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
         }
       })
   
-      QRCode.generate(invoice.uri, (qrcode: string) => {
+      generate(invoice.uri, { small: true }, (qrcode: string) => {
 
         this.log(qrcode)
 
-        CliUx.ux.table(rows, {
+        ux.table(rows, {
           key: {
             minWidth: 7,
           },

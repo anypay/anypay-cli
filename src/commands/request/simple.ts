@@ -1,4 +1,4 @@
-import {Command, Flags, CliUx} from '@oclif/core'
+import {Command, Flags, ux} from '@oclif/core'
 
 import { init } from 'anypay'
 
@@ -29,8 +29,6 @@ export default class RequestSimple extends Command {
     url: Flags.string({ char: 'u', description: 'URL of Anypay API for Self-Hosting or Development', required: false }),
     apikey: Flags.string({ char: 'k', description: 'Anypay API Key', required: false })
   }
-
-  static args = []
 
   async run(): Promise<any> {
 
@@ -96,7 +94,7 @@ export default class RequestSimple extends Command {
 
       this.log(qrcode)
 
-      CliUx.ux.table(rows, {
+      ux.table(rows, {
         key: {
           minWidth: 7,
         },
