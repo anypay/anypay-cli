@@ -3,9 +3,14 @@ import {Command, Flags, ux} from '@oclif/core'
 import { loadCredentials } from '../../account'
 import { AnypayCommand } from '../../baseCommand'
 
-import {generate} from 'qrcode-terminal'
-
 import axios from 'axios'
+
+interface CreateInvoiceParams {
+  value: string
+  webhook_url?: string
+  redirect_url?: string
+  memo?: string
+}
 
 export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
   static description = 'Request Payment for a Specific Coin to a Single Address'
@@ -32,10 +37,18 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
       const credentials = await loadCredentials()
 
       ux.action.start('Creating new invoice')
+
+      const params: CreateInvoiceParams = {
+        value: flags.value
+      }
+
+      if (flags.webhook_url) {
+          
+          params.webhook_url = flags.webhook_url
   
-      const { data: { invoice } } = await axios.post(`${flags.api_base}/invoices`, {
-        amount: flags.value
-      }, {
+      }
+  
+      const { data: { invoice } } = await axios.post(`${flags.api_base}/invoices`, params, {
         auth: {
           username: credentials.accessToken.uid,
           password: ''
@@ -43,8 +56,6 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
       })
 
       ux.action.stop()
-
-      const payment_options = invoice.payment_options.map((option: any) => option.currency).join(', ')
 
       const data = {
         ...invoice,
