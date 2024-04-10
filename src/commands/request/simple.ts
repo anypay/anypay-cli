@@ -1,8 +1,8 @@
 import {Command, Flags, ux} from '@oclif/core'
 
-import { init } from 'anypay'
+import { app as init } from '@anypay/client'
 
-import Anypay from 'anypay'
+import Anypay from '@anypay/client'
 
 const QRCode = require('qrcode-terminal')
 

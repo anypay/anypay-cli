@@ -1,8 +1,4 @@
-import {Command, Flags, ux} from '@oclif/core'
-
-import { init } from 'anypay'
-
-import Anypay from 'anypay'
+import { Flags, ux} from '@oclif/core'
 
 import { saveAccountCredentials } from '../account'
 

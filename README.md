@@ -20,7 +20,7 @@ $ npm install -g @anypay/cli
 $ anypay-cli COMMAND
 running command...
 $ anypay-cli (--version)
-@anypay/cli/0.3.4 darwin-arm64 node-v18.18.2
+@anypay/cli/0.3.5 darwin-arm64 node-v18.18.2
 $ anypay-cli --help [COMMAND]
 USAGE
   $ anypay-cli COMMAND
@@ -78,7 +78,7 @@ EXAMPLES
   $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
 ```
 
-_See code: [src/commands/invoice/create.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/invoice/create.ts)_
+_See code: [src/commands/invoice/create.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/invoice/create.ts)_
 
 ## `anypay-cli login`
 
@@ -100,7 +100,7 @@ EXAMPLES
   $ anypay-cli login --email=ops@anypayx.com
 ```
 
-_See code: [src/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/login.ts)_
+_See code: [src/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/login.ts)_
 
 ## `anypay-cli logout`
 
@@ -117,7 +117,7 @@ EXAMPLES
   $ anypay-cli logout
 ```
 
-_See code: [src/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/logout.ts)_
+_See code: [src/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/logout.ts)_
 
 ## `anypay-cli request simple`
 
@@ -147,7 +147,7 @@ EXAMPLES
   $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
 ```
 
-_See code: [src/commands/request/simple.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/request/simple.ts)_
+_See code: [src/commands/request/simple.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/request/simple.ts)_
 
 ## `anypay-cli subscribe app`
 
@@ -168,7 +168,7 @@ EXAMPLES
   $ anypay-cli subscribe app --auth_token=YOUR_AUTH_TOKEN | jq
 ```
 
-_See code: [src/commands/subscribe/app.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/subscribe/app.ts)_
+_See code: [src/commands/subscribe/app.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/subscribe/app.ts)_
 
 ## `anypay-cli subscribe invoice`
 
@@ -191,5 +191,5 @@ EXAMPLES
   $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
 ```
 
-_See code: [src/commands/subscribe/invoice.ts](https://github.com/anypay/anypay-cli/blob/v0.3.4/src/commands/subscribe/invoice.ts)_
+_See code: [src/commands/subscribe/invoice.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/subscribe/invoice.ts)_
 <!-- commandsstop -->

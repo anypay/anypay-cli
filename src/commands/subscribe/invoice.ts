@@ -33,7 +33,7 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
 
       ux.action.start('Creating new invoice')
   
-      const { data: { invoice } } = await axios.post(`${flags.api}/invoices`, {
+      const { data: { invoice } } = await axios.post(`${flags.api_base}/invoices`, {
         amount: flags.value
       }, {
         auth: {

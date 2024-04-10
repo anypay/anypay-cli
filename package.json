@@ -1,6 +1,6 @@
 {
   "name": "@anypay/cli",
-  "version": "0.3.5",
+  "version": "0.4.0",
   "description": "Anypay Enterprise Payments Platform CLI",
   "author": "anypay",
   "bin": {
@@ -17,9 +17,9 @@
     "/oclif.manifest.json"
   ],
   "dependencies": {
+    "@anypay/client": "^0.8.0",
     "@oclif/core": "^3.26.2",
     "@oclif/plugin-help": "^5",
-    "anypay": "^0.3.2",
     "qrcode-terminal": "^0.12.0",
     "ws": "^8.16.0",
     "zod": "^3.22.4"

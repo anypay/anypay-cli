@@ -2,7 +2,7 @@ import {Command, Flags, ux} from '@oclif/core'
 
 import { AnypayCommand } from '../../baseCommand'
 
-import { subscribe, events, SubscribeOptions } from '../../websockets'
+import { subscribe, events, SubscribeOptions } from '@anypay/client'
 
 export default class SubscribeApp extends AnypayCommand<typeof SubscribeApp> {
   static description = 'Subscribe to Event Stream for a Specific Anypay App'

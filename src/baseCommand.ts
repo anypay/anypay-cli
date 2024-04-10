@@ -20,7 +20,8 @@ export abstract class AnypayCommand<T extends typeof Command> extends Command {
 
   // define flags that can be inherited by any command that extends BaseCommand
   static baseFlags = {
-    api: Flags.string({char: 'a', description: 'API Base URL', default: 'https://api.anypayx.com'})
+    api_base: Flags.string({char: 'a', description: 'API Base URL', default: 'https://api.anypayx.com'}),
+    auth_token: Flags.string({char: 't', description: 'API Auth Token', default: ''})
   }
 
   protected flags!: Flags<T>

@@ -33,7 +33,7 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
 
       ux.action.start('Creating new invoice')
   
-      const { data: { invoice } } = await axios.post(`${flags.api}/invoices`, {
+      const { data: { invoice } } = await axios.post(`${flags.api_base}/invoices`, {
         amount: flags.value
       }, {
         auth: {
@@ -42,41 +42,41 @@ export default class CreateInvoice extends AnypayCommand<typeof CreateInvoice> {
         }
       })
 
-      invoice.payment_options = invoice.payment_options.map((option: any) => option.currency)
-
       ux.action.stop()
 
-      const keys: any = Object.keys(invoice)
+      const payment_options = invoice.payment_options.map((option: any) => option.currency).join(', ')
+
+      const data = {
+        ...invoice,
+        payment_options: invoice.payment_options.map((option: any) => option.currency).join(', ')
+      }
+
+      const keys: any = Object.keys(data)
 
       const rows = keys.map((row: any) => {
-          
         return {
           key: row,
-          value: invoice[row]
+          value: data[row]
         }
       })
-  
-      generate(invoice.uri, { small: true }, (qrcode: string) => {
 
-        this.log(qrcode)
-
-        ux.table(rows, {
-          key: {
-            minWidth: 7,
-          },
-          value: {
-            minWidth: 7
-          }
-        }, {
-          printLine: this.log.bind(this),
-          ...flags, // parsed flags
-        })
-
+      ux.table(rows, {
+        key: {
+          minWidth: 7,
+        },
+        value: {
+          minWidth: 7
+        }
+      }, {
+        printLine: this.log.bind(this),
+        ...flags, // parsed flags
       })
   
       return invoice
 
     } catch(error: any) {
+
+      console.log(error)
 
       this.error(error.message)
 
