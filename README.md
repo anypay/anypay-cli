@@ -1,195 +1,230 @@
-anypay-cli
-=================
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Anypay CLI — Anypay" width="100%" />
+</p>
 
-Anypay Enterprise Payments Platform CLI
+<p align="center">
+  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-00AB55?style=for-the-badge&labelColor=161C24" alt="Anypay" /></a>
+  <a href="https://npmjs.org/package/@anypay/cli"><img src="https://img.shields.io/npm/v/@anypay/cli.svg?style=for-the-badge" alt="Version" /></a>
+  <a href="https://npmjs.org/package/@anypay/cli"><img src="https://img.shields.io/npm/dw/@anypay/cli.svg?style=for-the-badge" alt="Downloads" /></a>
+  <a href="https://github.com/anypay/anypay-cli/blob/master/LICENSE"><img src="https://img.shields.io/npm/l/@anypay/cli.svg?style=for-the-badge" alt="MIT License" /></a>
+</p>
 
-[![anypay](https://img.shields.io/badge/cli-oclif-brightgreen.svg)](https://anypay.dev)
-[![Version](https://img.shields.io/npm/v/anypay-cli.svg)](https://npmjs.org/package/anypay-cli)
-[![CircleCI](https://circleci.com/gh/anypay/anypay-cli/tree/main.svg?style=shield)](https://circleci.com/gh/anypay/anypay-cli/tree/main)
-[![Downloads/week](https://img.shields.io/npm/dw/anypay-cli.svg)](https://npmjs.org/package/anypay-cli)
-[![License](https://img.shields.io/npm/l/anypay-cli.svg)](https://github.com/anypay/anypay-cli/blob/main/package.json)
+<p align="center">
+  <a href="https://www.anypayx.com">Website</a> ·
+  <a href="https://www.anypayx.com/docs">Docs</a> ·
+  <a href="https://api.anypayx.com/api">API</a> ·
+  <a href="https://www.anypayx.com/walletbot">WalletBot</a> ·
+  <a href="https://github.com/anypay">GitHub</a> ·
+  <a href="https://www.npmjs.com/package/@anypay/cli">npm</a>
+</p>
 
-<!-- toc -->
-* [Usage](#usage)
-* [Commands](#commands)
-<!-- tocstop -->
-# Usage
-<!-- usage -->
-```sh-session
-$ npm install -g @anypay/cli
-$ anypay-cli COMMAND
-running command...
-$ anypay-cli (--version)
-@anypay/cli/0.3.5 darwin-arm64 node-v18.18.2
-$ anypay-cli --help [COMMAND]
-USAGE
-  $ anypay-cli COMMAND
-...
-```
-<!-- usagestop -->
-# Commands
-<!-- commands -->
-* [`anypay-cli help [COMMANDS]`](#anypay-cli-help-commands)
-* [`anypay-cli invoice create`](#anypay-cli-invoice-create)
-* [`anypay-cli login`](#anypay-cli-login)
-* [`anypay-cli logout`](#anypay-cli-logout)
-* [`anypay-cli request simple`](#anypay-cli-request-simple)
-* [`anypay-cli subscribe app`](#anypay-cli-subscribe-app)
-* [`anypay-cli subscribe invoice`](#anypay-cli-subscribe-invoice)
+---
 
-## `anypay-cli help [COMMANDS]`
+## What It Is & Purpose
 
-Display help for anypay-cli.
+**Anypay CLI** (`@anypay/cli`) is the official command-line interface for the Anypay payments platform. It enables developers to create crypto payment invoices, subscribe to real-time payment events, and automate Bitcoin, Ethereum, and stablecoin payment workflows directly from the terminal.
 
-```
-USAGE
-  $ anypay-cli help [COMMANDS] [-n]
+Built on the oclif framework and powered by the `@anypay/client` SDK, the CLI provides authenticated access to Anypay's invoice API, websocket event streams, and payment protocol endpoints. Use it to script payment requests, integrate invoices into CI/CD pipelines, monitor live transactions, and prototype Web3 checkout flows without writing custom integration code.
 
-ARGUMENTS
-  COMMANDS  Command to show help for.
+The CLI is part of the core Anypay developer toolkit alongside the TypeScript SDK, merchant dashboard, and WalletBot automation service.
 
-FLAGS
-  -n, --nested-commands  Include all nested commands in the output.
+## Why Use It
 
-DESCRIPTION
-  Display help for anypay-cli.
-```
+- **Instant invoice creation from any terminal** — Generate payment requests for Bitcoin, USDC, USDT, Ethereum, Solana, Polygon, XRPL, and 15+ other chains with a single command. No web UI required.
+- **Real-time event streams** — Subscribe to invoice updates, payment confirmations, and app-level webhooks via WebSockets. Stream JSON events directly into your logs, monitoring tools, or automation scripts.
+- **Self-hosting and CI/CD ready** — Override API endpoints to target your own Anypay deployment or development instance. Perfect for testing payment flows in staging before production rollout.
+- **Minimal dependencies, maximum portability** — Pure Node.js CLI with no external services. Run it in Docker, GitHub Actions, cron jobs, or any environment with Node 12+.
+- **QR code generation built-in** — Payment URIs render as terminal QR codes via `qrcode-terminal`, so wallets can scan and pay immediately from your screen.
 
-_See code: [@oclif/plugin-help](https://github.com/oclif/plugin-help/blob/v5.2.20/src/commands/help.ts)_
+**Who it's for:** Backend developers building crypto payment automation, DevOps engineers scripting invoice generation, Web3 app builders prototyping checkout flows, and merchants running headless point-of-sale systems.
 
-## `anypay-cli invoice create`
+**Where it fits:** The CLI sits between your terminal or automation scripts and the Anypay API, translating command-line flags into authenticated invoice requests, websocket subscriptions, and payment protocol interactions. It wraps the same `@anypay/client` SDK that powers the Anypay merchant dashboard and mobile apps.
 
-Request Payment for a Specific Coin to a Single Address
+## How It Works
 
-```
-USAGE
-  $ anypay-cli invoice create -v <value> [-w <value>] [-r <value>] [-m <value>]
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="How Anypay CLI works in the Anypay stack" width="100%" />
+</p>
 
-FLAGS
-  -m, --memo=<value>          Memo to be displayed in supported wallets
-  -r, --redirect_url=<value>  URL to redirect paying user in the web checkout
-  -v, --value=<value>         (required) Amount to collect in terms of denomination
-  -w, --webhook_url=<value>   URL to send invoice update webhook events
+1. **Developer Terminal** — You run `anypay-cli` commands from your local shell, CI/CD pipeline, or server environment. Commands include `login`, `invoice create`, `request simple`, and `subscribe invoice`.
 
-DESCRIPTION
-  Request Payment for a Specific Coin to a Single Address
+2. **anypay-cli Commands** — The CLI authenticates with your stored credentials (saved during `anypay-cli login`), validates flags with Zod schemas, and constructs API requests using the `@anypay/client` TypeScript SDK. For websocket commands, it opens persistent WSS connections.
 
-EXAMPLES
-  $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
+3. **Anypay API & Websockets** — Your invoice creation hits `POST /api/v1/invoices` on `api.anypayx.com` (or your custom `--url` override). Subscribe commands connect to `wss://wss.anypayx.com` for real-time events. The API returns invoice metadata, payment URIs, QR codes, and status updates.
+
+4. **Live Invoices & Webhooks** — Once an invoice is live, it appears in the merchant dashboard, can be paid by any supported wallet, and triggers webhook callbacks to your `--webhook_url`. The CLI streams payment confirmations as JSON to stdout, ready for logging or piping to other tools.
+
+The entire flow is stateless except for the stored auth token in your local oclif config directory (`~/.config/anypay-cli`). Override the API base URL with `--api` or `--url` flags to target development or self-hosted Anypay instances.
+
+## Quickstart / How to Use It
+
+### Installation
+
+```bash
+npm install -g @anypay/cli
 ```
 
-_See code: [src/commands/invoice/create.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/invoice/create.ts)_
+Verify installation:
 
-## `anypay-cli login`
-
-Authenticates with an anypay server and save your account access tokens
-
-```
-USAGE
-  $ anypay-cli login [-e <value>] [-p <value>] [-a <value>]
-
-FLAGS
-  -a, --api=<value>       [default: https://api.anypayx.com] API Base URL
-  -e, --email=<value>     Existing Anypay Account Email Address
-  -p, --password=<value>  Anypay Account Password
-
-DESCRIPTION
-  Authenticates with an anypay server and save your account access tokens
-
-EXAMPLES
-  $ anypay-cli login --email=ops@anypayx.com
+```bash
+anypay-cli --version
+# @anypay/cli/0.4.1
 ```
 
-_See code: [src/commands/login.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/login.ts)_
+### Authentication
 
-## `anypay-cli logout`
+Log in with your Anypay account to store credentials locally:
 
-Removes account access tokens from local config file
-
-```
-USAGE
-  $ anypay-cli logout
-
-DESCRIPTION
-  Removes account access tokens from local config file
-
-EXAMPLES
-  $ anypay-cli logout
+```bash
+anypay-cli login --email=your-email@example.com --password=your-password
 ```
 
-_See code: [src/commands/logout.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/logout.ts)_
+For custom or self-hosted Anypay instances, override the API URL:
 
-## `anypay-cli request simple`
-
-Request Payment for a Specific Coin to a Single Address
-
-```
-USAGE
-  $ anypay-cli request simple -a <value> -c <value> -v <value> -t <value> [-d <value>] [-w <value>] [-r <value>] [-m
-    <value>] [-u <value>] [-k <value>]
-
-FLAGS
-  -a, --asset=<value>         (required) BSV, DASH, USDC, etc
-  -c, --chain=<value>         (required) BSV, MATIC, SOL, etc
-  -d, --denomination=<value>  [default: USD] USD, EUR, JPY, CNY, etc
-  -k, --apikey=<value>        Anypay API Key
-  -m, --memo=<value>          Memo to be displayed in supported wallets
-  -r, --redirect_url=<value>  URL to redirect paying user in the web checkout
-  -t, --to=<value>            (required) Address or script to receive payment
-  -u, --url=<value>           URL of Anypay API for Self-Hosting or Development
-  -v, --value=<value>         (required) Amount to collect in terms of denomination
-  -w, --webhook_url=<value>   URL to send invoice update webhook events
-
-DESCRIPTION
-  Request Payment for a Specific Coin to a Single Address
-
-EXAMPLES
-  $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
+```bash
+anypay-cli login --email=ops@anypayx.com --api=https://api.yourinstance.com
 ```
 
-_See code: [src/commands/request/simple.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/request/simple.ts)_
+Log out to remove stored credentials:
 
-## `anypay-cli subscribe app`
-
-Subscribe to Event Stream for a Specific Anypay App
-
-```
-USAGE
-  $ anypay-cli subscribe app -t <value> [-w <value>]
-
-FLAGS
-  -t, --auth_token=<value>     (required) Auth token for your anypay app (such as wallet bot app, etc)
-  -w, --websocket_url=<value>  [default: wss://wss.anypayx.com] URL of Anypay websocket server to connect
-
-DESCRIPTION
-  Subscribe to Event Stream for a Specific Anypay App
-
-EXAMPLES
-  $ anypay-cli subscribe app --auth_token=YOUR_AUTH_TOKEN | jq
+```bash
+anypay-cli logout
 ```
 
-_See code: [src/commands/subscribe/app.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/subscribe/app.ts)_
+### Create a Simple Payment Invoice
 
-## `anypay-cli subscribe invoice`
+Request payment for USDC on Polygon to a specific address:
 
-Request Payment for a Specific Coin to a Single Address
-
-```
-USAGE
-  $ anypay-cli subscribe invoice -v <value> [-w <value>] [-r <value>] [-m <value>]
-
-FLAGS
-  -m, --memo=<value>          Memo to be displayed in supported wallets
-  -r, --redirect_url=<value>  URL to redirect paying user in the web checkout
-  -v, --value=<value>         (required) Amount to collect in terms of denomination
-  -w, --webhook_url=<value>   URL to send invoice update webhook events
-
-DESCRIPTION
-  Request Payment for a Specific Coin to a Single Address
-
-EXAMPLES
-  $ anypay-cli request simple --chain MATIC --currency USDC --denomination=USD --amount=52.00 --address=0xA77547a3fB82a5Fa4DB408144870B69c70906989
+```bash
+anypay-cli request simple \
+  --chain MATIC \
+  --asset USDC \
+  --to 0xA77547a3fB82a5Fa4DB408144870B69c70906989 \
+  --value 52.00 \
+  --denomination USD \
+  --memo "Invoice #12345" \
+  --webhook_url https://yourapp.com/webhooks/payment
 ```
 
-_See code: [src/commands/subscribe/invoice.ts](https://github.com/anypay/anypay-cli/blob/v0.3.5/src/commands/subscribe/invoice.ts)_
-<!-- commandsstop -->
+This command returns:
+
+- Invoice UID
+- Payment URI (BIP70-style and universal payment protocol)
+- QR code rendered in your terminal
+- Checkout URL for web payments
+
+### Create an Invoice (Authenticated)
+
+After `anypay-cli login`, create invoices with your stored credentials:
+
+```bash
+anypay-cli invoice create \
+  --value 100.00 \
+  --memo "Coffee purchase" \
+  --webhook_url https://yourserver.com/invoice-paid
+```
+
+### Subscribe to Live Invoice Events
+
+Create an invoice and subscribe to its real-time status updates:
+
+```bash
+anypay-cli subscribe invoice \
+  --value 25.50 \
+  --memo "Live event demo" | jq
+```
+
+This opens a WebSocket connection and streams JSON events (invoice created, payment detected, payment confirmed) until the invoice is settled or canceled.
+
+### Subscribe to App-Level Events
+
+Subscribe to all events for a specific Anypay app (like WalletBot):
+
+```bash
+anypay-cli subscribe app \
+  --auth_token YOUR_APP_AUTH_TOKEN \
+  --websocket_url wss://wss.anypayx.com | jq
+```
+
+Events include invoice updates, payment broadcasts, and webhook delivery confirmations.
+
+### Override API Endpoint for Development
+
+Point the CLI to your local or staging Anypay instance:
+
+```bash
+anypay-cli request simple \
+  --chain BSV \
+  --asset BSV \
+  --to 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa \
+  --value 10.00 \
+  --url http://localhost:5000
+```
+
+### Help & Command Reference
+
+View all available commands:
+
+```bash
+anypay-cli help
+```
+
+View detailed help for a specific command:
+
+```bash
+anypay-cli help invoice create
+anypay-cli help subscribe app
+```
+
+## Next Moves for Growth
+
+1. **Add invoice cancel confirmation** — The `invoice cancel` command exists but is not yet documented in the README or tested in CI. Verify its behavior against the live API, add examples to this section, and create a Mocha test in `test/commands/invoice/cancel.test.ts` to ensure it properly invalidates unpaid invoices.
+
+2. **Ship TypeScript definitions to npm** — `package.json` declares `"types": "dist/index.d.ts"` but the `dist/` folder is not committed to Git. Ensure `yarn build` runs in CI before `npm publish`, and confirm that `@anypay/cli` consumers can import types like `InvoiceCreateFlags` without errors. Add a type-checking test to CI.
+
+3. **Document the subscribe commands more clearly** — The `subscribe invoice` and `subscribe app` commands both say "Request Payment for a Specific Coin" in their descriptions (copy-pasted from `request simple`). Update their help text in `src/commands/subscribe/*.ts` to accurately describe websocket event streaming, then regenerate docs with `oclif readme`.
+
+4. **Publish a Homebrew formula** — The CLI is currently npm-only. Package it as a standalone binary with `oclif pack` or `pkg`, then submit a formula to Homebrew so macOS and Linux users can install with `brew install anypay-cli`. See [anypay-homebrew](https://github.com/anypay/anypay-homebrew) for the existing tap structure.
+
+5. **Add E2E tests for websocket subscriptions** — The `test/` directory has basic command tests but does not cover live websocket scenarios. Add a test that creates a mock WSS server, subscribes to it via `subscribe invoice`, and verifies that JSON events are streamed correctly. Use the `ws` library's mock utilities to avoid flakiness.
+
+## Anypay Ecosystem & License
+
+**Anypay CLI** is part of [Anypay](https://www.anypayx.com) — Bitcoin & Stablecoin payments for business. Merchants and developers use Anypay to accept BTC, ETH, and stablecoins such as USDC, USDT, RLUSD, and NUSD through invoices, APIs, SDKs, webhooks, WooCommerce, and mobile POS.
+
+| Project | Role |
+| --- | --- |
+| [anypay](https://github.com/anypay/anypay) | Invoice & payments platform / API (`@anypay/server`) |
+| [anypay-sdk](https://github.com/anypay/anypay-sdk) | TypeScript SDK for browser & Node.js (`@anypay/client`) |
+| [web3-checkout-vite](https://github.com/anypay/web3-checkout-vite) | Current checkout UI (`checkout.anypayx.com`) |
+| [walletbot](https://github.com/anypay/walletbot) | Self-custody headless wallet (`@anypay/walletbot`) |
+| [anypayx.com](https://github.com/anypay/anypayx.com) | Marketing site, merchant dashboard, and developer docs |
+| [merchant-app](https://github.com/anypay/merchant-app) | iOS & Android point-of-sale |
+| [anypay-woocommerce](https://github.com/anypay/anypay-woocommerce) | Official WooCommerce plugin |
+
+### Related CLI & Developer Tools
+
+| Project | Role |
+| --- | --- |
+| **[@anypay/cli](https://github.com/anypay/anypay-cli)** | **Official command-line interface (this repo)** |
+| [@anypay/client](https://github.com/anypay/anypay-sdk) | TypeScript SDK used by the CLI and dashboards |
+| [anypay-homebrew](https://github.com/anypay/anypay-homebrew) | Homebrew tap for `brew install anypay` (future) |
+
+### License
+
+**MIT License**
+
+Copyright © Anypay Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+---
+
+<p align="center">
+  <a href="https://www.anypayx.com"><img src="https://raw.githubusercontent.com/anypay/anypayx.com/master/public/logo/logo_single.svg" alt="Anypay" width="56" /></a><br/>
+  <sub>Bitcoin & Stablecoin Payments For Business · <a href="https://www.anypayx.com">anypayx.com</a> · <a href="https://x.com/xanypay">@xanypay</a></sub>
+</p>
