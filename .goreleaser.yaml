@@ -72,20 +72,22 @@ release:
   draft: false
   name_template: "v{{ .Version }}"
 
-# First Go CLI release does not publish to the Homebrew tap:
-# 1) HOMEBREW_TAP_TOKEN is not configured
-# 2) anypay/homebrew-anypay already has Formula/anypay.rb for the anypay-go
-#    server (0.0.7). Publishing a CLI cask under the same name would clobber it.
-# Set skip_upload to "auto" and add HOMEBREW_TAP_TOKEN once the cask name is decided.
+# The Go CLI replaces anypay-go, so a future upload should take over the
+# tap's anypay package. GoReleaser v2 emits a Cask (Casks/anypay.rb) rather
+# than a Formula; enable upload only after HOMEBREW_TAP_TOKEN is set and a
+# Formula-to-Cask migration is in place if needed.
+# skip_upload is true when HOMEBREW_TAP_TOKEN is unset, so this release stays
+# green without writing to the tap.
 homebrew_casks:
-  - name: anypay-cli
+  - name: anypay
     repository:
       owner: anypay
       name: homebrew-anypay
+      token: '{{ envOrDefault "HOMEBREW_TAP_TOKEN" "" }}'
     directory: Casks
     homepage: "https://www.anypayx.com"
     description: "Official CLI for Anypay - Bitcoin & Stablecoin Payments"
-    skip_upload: true
+    skip_upload: '{{ if eq (envOrDefault "HOMEBREW_TAP_TOKEN" "") "" }}true{{ else }}auto{{ end }}'
     binaries:
       - anypay
     dependencies:
