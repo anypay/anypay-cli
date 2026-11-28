@@ -1,0 +1,13 @@
+{
+  "extends": [
+    "oclif",
+    "oclif-typescript"
+  ],
+  "rules": {
+    "camelcase": ["error", {
+      "properties": "never",
+      "ignoreDestructuring": true,
+      "allow": ["^[a-z]+(_[a-z]+)+$"]
+    }]
+  }
+}

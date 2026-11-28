@@ -1,0 +1,79 @@
+{
+  "name": "@anypay/cli",
+  "version": "0.4.1",
+  "description": "Anypay Enterprise Payments Platform CLI",
+  "author": "anypay",
+  "bin": {
+    "anypay-cli": "./bin/run"
+  },
+  "homepage": "https://github.com/anypay/anypay-cli",
+  "license": "MIT",
+  "main": "dist/index.js",
+  "repository": "anypay/anypay-cli",
+  "files": [
+    "/bin",
+    "/dist",
+    "/npm-shrinkwrap.json",
+    "/oclif.manifest.json"
+  ],
+  "dependencies": {
+    "@anypay/client": "^0.8.0",
+    "@oclif/core": "^3.26.2",
+    "@oclif/plugin-help": "^5",
+    "qrcode-terminal": "^0.12.0",
+    "ws": "^8.16.0",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@oclif/test": "^2.2.12",
+    "@types/chai": "^4",
+    "@types/mocha": "^9.0.0",
+    "@types/node": "^16.18.3",
+    "@types/qrcode-terminal": "^0.12.2",
+    "@types/ws": "^8.5.10",
+    "chai": "^4",
+    "eslint": "^7.32.0",
+    "eslint-config-oclif": "^4",
+    "eslint-config-oclif-typescript": "^1.0.3",
+    "mocha": "^9",
+    "oclif": "^3",
+    "shx": "^0.3.3",
+    "ts-node": "^10.9.1",
+    "tslib": "^2.4.1",
+    "typescript": "^4.9.3"
+  },
+  "oclif": {
+    "bin": "anypay-cli",
+    "dirname": "anypay-cli",
+    "commands": "./dist/commands",
+    "plugins": [
+      "@oclif/plugin-help"
+    ],
+    "topicSeparator": " ",
+    "topics": {
+      "request": {
+        "description": "Request Payment Using Web3 Payment Protocols"
+      }
+    },
+    "macos": {
+      "identifier": "anypay-cli"
+    }
+  },
+  "scripts": {
+    "build": "shx rm -rf dist && tsc -b",
+    "lint": "eslint . --ext .ts --config .eslintrc",
+    "postpack": "shx rm -f oclif.manifest.json",
+    "posttest": "yarn lint",
+    "prepack": "yarn build && oclif manifest && oclif readme",
+    "test": "mocha --forbid-only \"test/**/*.test.ts\"",
+    "version": "oclif readme && git add README.md"
+  },
+  "engines": {
+    "node": ">=12.0.0"
+  },
+  "bugs": "https://github.com/anypay/anypay-cli/issues",
+  "keywords": [
+    "oclif"
+  ],
+  "types": "dist/index.d.ts"
+}
