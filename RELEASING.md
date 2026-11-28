@@ -56,8 +56,9 @@ This will:
 1. Run GoReleaser to build binaries for all platforms
 2. Create a GitHub Release with artifacts and changelog
 3. Sign the checksums file with cosign (keyless, via GitHub OIDC)
-4. Generate SLSA provenance attestations for all artifacts
-5. (Optional) Publish to Homebrew tap if `HOMEBREW_TAP_TOKEN` is configured
+4. (Optional) Publish to Homebrew tap if `HOMEBREW_TAP_TOKEN` is configured
+
+SLSA provenance via GitHub artifact attestations is not enabled: the repository is private and the anypay org plan does not include that feature. Re-enable `actions/attest-build-provenance` after making the repo public or upgrading the plan. Cosign keyless signatures on `checksums.txt` remain the release integrity check.
 
 ### 5. Verify the Release
 
@@ -82,7 +83,6 @@ Each release includes:
   - Windows: amd64
 - **Checksums**: `checksums.txt` with SHA256 hashes
 - **Signatures**: `checksums.txt.sig` and `checksums.txt.pem` (cosign keyless)
-- **Provenance**: SLSA build provenance attestations
 
 ## Verifying Releases (For Users)
 
@@ -124,24 +124,9 @@ This verifies that:
 - The workflow ran from the `anypay/anypay-cli` repository
 - The signature is cryptographically valid
 
-### Verify SLSA Provenance
+### SLSA Provenance
 
-Install the GitHub CLI and verify build provenance:
-
-```bash
-# Download the archive
-wget https://github.com/anypay/anypay-cli/releases/download/v0.2.0/anypay_Linux_x86_64.tar.gz
-
-# Verify provenance
-gh attestation verify anypay_Linux_x86_64.tar.gz \
-  --owner anypay \
-  --repo anypay-cli
-```
-
-This confirms:
-- The artifact was built by the official release workflow
-- The build environment and dependencies are recorded
-- The artifact has not been tampered with
+GitHub artifact attestations (`gh attestation verify`) are not available on this private repository with the current anypay org plan. Use the cosign keyless check above until the repository is public or the org plan includes attestations.
 
 ### Verify GPG Tag Signature
 

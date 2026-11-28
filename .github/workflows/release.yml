@@ -8,7 +8,6 @@ on:
 permissions:
   contents: write
   id-token: write
-  attestations: write
 
 jobs:
   goreleaser:
@@ -36,7 +35,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
 
-      - name: Generate SLSA provenance
-        uses: actions/attest-build-provenance@v1
-        with:
-          subject-path: 'dist/anypay_*'
+      # GitHub artifact attestations require a public repository or a paid
+      # org plan. anypay/anypay-cli is private, so attest-build-provenance
+      # fails with "Feature not available for the anypay organization."
+      # Cosign keyless signing of checksums.txt still runs via OIDC.
+      # Re-add actions/attest-build-provenance when the repo is public
+      # or the org plan includes attestations.
