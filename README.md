@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-00AB55?style=for-the-badge&labelColor=161C24" alt="Anypay" /></a>
+  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-0077C0?style=for-the-badge&labelColor=161616" alt="Anypay" /></a>
   <a href="https://npmjs.org/package/@anypay/cli"><img src="https://img.shields.io/npm/v/@anypay/cli.svg?style=for-the-badge" alt="Version" /></a>
   <a href="https://npmjs.org/package/@anypay/cli"><img src="https://img.shields.io/npm/dw/@anypay/cli.svg?style=for-the-badge" alt="Downloads" /></a>
   <a href="https://github.com/anypay/anypay-cli/blob/master/LICENSE"><img src="https://img.shields.io/npm/l/@anypay/cli.svg?style=for-the-badge" alt="MIT License" /></a>
@@ -225,6 +225,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ---
 
 <p align="center">
-  <a href="https://www.anypayx.com"><img src="https://raw.githubusercontent.com/anypay/anypayx.com/master/public/logo/logo_single.svg" alt="Anypay" width="56" /></a><br/>
+  <a href="https://www.anypayx.com"><img src="docs/assets/logo.svg" alt="Anypay" width="56" /></a><br/>
   <sub>Bitcoin & Stablecoin Payments For Business · <a href="https://www.anypayx.com">anypayx.com</a> · <a href="https://x.com/xanypay">@xanypay</a></sub>
 </p>
