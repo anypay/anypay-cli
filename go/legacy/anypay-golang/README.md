@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-00AB55?style=for-the-badge&labelColor=161C24" alt="Anypay" /></a>
+  <a href="https://www.anypayx.com"><img src="https://img.shields.io/badge/Anypay-Bitcoin%20%26%20Stablecoin%20Payments-0077C0?style=for-the-badge&labelColor=161616" alt="Anypay" /></a>
   <img src="https://img.shields.io/badge/Go-1.14+-00ADD8?style=for-the-badge&logo=go&logoColor=white" alt="Go 1.14+" />
-  <img src="https://img.shields.io/badge/License-See_Repo-161C24?style=for-the-badge" alt="License" />
+  <img src="https://img.shields.io/badge/License-See_Repo-161616?style=for-the-badge" alt="License" />
 </p>
 
 <p align="center">
@@ -182,6 +182,6 @@ The server uses GORM with a `gorm.Model`-based `Invoice` struct. Run your Postgr
 ---
 
 <p align="center">
-  <a href="https://www.anypayx.com"><img src="https://raw.githubusercontent.com/anypay/anypayx.com/master/public/logo/logo_single.svg" alt="Anypay" width="56" /></a><br/>
+  <a href="https://www.anypayx.com"><img src="docs/assets/logo.svg" alt="Anypay" width="56" /></a><br/>
   <sub>Bitcoin &amp; Stablecoin Payments For Business · <a href="https://www.anypayx.com">anypayx.com</a> · <a href="https://x.com/xanypay">@xanypay</a></sub>
 </p>
