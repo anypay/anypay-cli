@@ -1,3 +1,5 @@
+version: 2
+
 project_name: anypay
 
 before:
@@ -24,12 +26,12 @@ builds:
         goarch: arm64
     ldflags:
       - -s -w
-      - -X github.com/anypay/anypay-cli/go/internal/cmd.version={{.Version}}
-      - -X github.com/anypay/anypay-cli/go/internal/cmd.commit={{.Commit}}
-      - -X github.com/anypay/anypay-cli/go/internal/cmd.date={{.Date}}
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
 
 archives:
-  - format: tar.gz
+  - formats: ['tar.gz']
     name_template: >-
       {{ .ProjectName }}_
       {{- title .Os }}_
@@ -39,7 +41,7 @@ archives:
       {{- if .Arm }}v{{ .Arm }}{{ end }}
     format_overrides:
       - goos: windows
-        format: zip
+        formats: ['zip']
     files:
       - README.md
       - LICENSE
@@ -50,7 +52,7 @@ checksum:
   algorithm: sha256
 
 snapshot:
-  name_template: "{{ incpatch .Version }}-next"
+  version_template: "{{ incpatch .Version }}-next"
 
 changelog:
   sort: asc
@@ -63,24 +65,33 @@ changelog:
       - Merge pull request
       - Merge branch
 
-# Homebrew tap - requires HOMEBREW_TAP_TOKEN secret
-brews:
-  - repository:
+# v1.0.0 already exists (2022 TypeScript/oclif release) and is a higher
+# semver than v0.1.0, so we must force this release to be GitHub "latest".
+release:
+  make_latest: true
+  draft: false
+  name_template: "v{{ .Version }}"
+
+# The Go CLI replaces anypay-go, so a future upload should take over the
+# tap's anypay package. GoReleaser v2 emits a Cask (Casks/anypay.rb) rather
+# than a Formula; enable upload only after HOMEBREW_TAP_TOKEN is set and a
+# Formula-to-Cask migration is in place if needed.
+# skip_upload is true when HOMEBREW_TAP_TOKEN is unset, so this release stays
+# green without writing to the tap.
+homebrew_casks:
+  - name: anypay
+    repository:
       owner: anypay
       name: homebrew-anypay
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
-    directory: Formula
+      token: '{{ envOrDefault "HOMEBREW_TAP_TOKEN" "" }}'
+    directory: Casks
     homepage: "https://www.anypayx.com"
     description: "Official CLI for Anypay - Bitcoin & Stablecoin Payments"
-    license: "MIT"
-    skip_upload: auto
-    install: |
-      bin.install "anypay"
-      bin.install_symlink "anypay" => "anypay-cli"
-    test: |
-      system "#{bin}/anypay", "--version"
+    skip_upload: '{{ if eq (envOrDefault "HOMEBREW_TAP_TOKEN" "") "" }}true{{ else }}auto{{ end }}'
+    binaries:
+      - anypay
     dependencies:
-      - name: git
+      - formula: git
 
 # Sign checksums with cosign (keyless via GitHub OIDC)
 signs:
