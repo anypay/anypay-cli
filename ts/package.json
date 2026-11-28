@@ -22,7 +22,7 @@
     "@oclif/plugin-help": "^5",
     "qrcode-terminal": "^0.12.0",
     "ws": "^8.16.0",
-    "zod": "^3.22.4"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@oclif/test": "^2.2.12",
