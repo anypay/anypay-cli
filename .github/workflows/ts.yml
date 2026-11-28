@@ -1,0 +1,37 @@
+name: TypeScript CLI
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'ts/**'
+      - '.github/workflows/ts.yml'
+  pull_request:
+    paths:
+      - 'ts/**'
+      - '.github/workflows/ts.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: ts/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ts
+        run: npm ci
+
+      - name: Build
+        working-directory: ts
+        run: npm run build
+
+      - name: Test (without posttest lint)
+        working-directory: ts
+        run: npx mocha --forbid-only "test/**/*.test.ts"

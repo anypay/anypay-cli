@@ -1,0 +1,5 @@
+# Legacy code - do not build
+bin/
+*.exe
+anypay-cli
+server
