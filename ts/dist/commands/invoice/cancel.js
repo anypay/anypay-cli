@@ -13,8 +13,8 @@ class CancelInvoice extends baseCommand_1.AnypayCommand {
             const { data: { invoice } } = await axios_1.default.delete(`${flags.api_base}/invoices/${flags.uid}`, {
                 auth: {
                     username: credentials.accessToken.uid,
-                    password: ''
-                }
+                    password: '',
+                },
             });
             core_1.ux.action.stop();
             this.log('Invoice Cancelled');
@@ -29,8 +29,8 @@ exports.default = CancelInvoice;
 CancelInvoice.description = 'Request Payment for a Specific Coin to a Single Address';
 CancelInvoice.enableJsonFlag = true;
 CancelInvoice.examples = [
-    `anypay-cli invoice cancel --uid=INVOICE_UID`,
+    'anypay-cli invoice cancel --uid=INVOICE_UID',
 ];
 CancelInvoice.flags = {
-    uid: core_1.Flags.string({ char: 'u', description: 'UID of invoice to cancel', required: true })
+    uid: core_1.Flags.string({ char: 'u', description: 'UID of invoice to cancel', required: true }),
 };

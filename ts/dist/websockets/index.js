@@ -19,7 +19,7 @@ class WebsocketSession extends node_events_1.EventEmitter {
         this.websocket.on('close', () => {
             this.emit('websocket.disconnected');
         });
-        this.websocket.on('error', (error) => {
+        this.websocket.on('error', (_error) => {
             this.emit('websocket.disconnected');
         });
         this.websocket.on('message', (event) => {
