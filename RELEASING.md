@@ -170,6 +170,10 @@ Homebrew tap publishing requires the `HOMEBREW_TAP_TOKEN` secret configured in G
 
 If `HOMEBREW_TAP_TOKEN` is not configured, the release will still succeed but Homebrew publishing will be skipped.
 
+The first Go CLI releases set `skip_upload: true` in `.goreleaser.yaml` because `anypay/homebrew-anypay` already has an `anypay.rb` formula for the `anypay-go` server. Do not enable upload until a non-conflicting cask name (for example `anypay-cli`) is agreed.
+
+TypeScript/`@anypay/cli` npm publishes are not triggered by `v*` tags. Cut those separately (for example from `ts/` with an npm token) so a Go release cannot publish or fail an old oclif npm workflow.
+
 ### Secret Requirements
 
 | Secret Name | Scope | Required For | Description |
@@ -220,7 +224,7 @@ Before pushing a tag, test the release process locally:
 ```bash
 cd go
 goreleaser check
-goreleaser release --snapshot --clean --skip-sign
+goreleaser release --snapshot --clean --skip=sign
 ```
 
 This creates a local `dist/` directory with all artifacts but doesn't publish anything or require signatures.

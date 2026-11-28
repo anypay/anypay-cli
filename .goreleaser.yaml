@@ -1,3 +1,5 @@
+version: 2
+
 project_name: anypay
 
 before:
@@ -24,12 +26,12 @@ builds:
         goarch: arm64
     ldflags:
       - -s -w
-      - -X github.com/anypay/anypay-cli/go/internal/cmd.version={{.Version}}
-      - -X github.com/anypay/anypay-cli/go/internal/cmd.commit={{.Commit}}
-      - -X github.com/anypay/anypay-cli/go/internal/cmd.date={{.Date}}
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
 
 archives:
-  - format: tar.gz
+  - formats: ['tar.gz']
     name_template: >-
       {{ .ProjectName }}_
       {{- title .Os }}_
@@ -39,7 +41,7 @@ archives:
       {{- if .Arm }}v{{ .Arm }}{{ end }}
     format_overrides:
       - goos: windows
-        format: zip
+        formats: ['zip']
     files:
       - README.md
       - LICENSE
@@ -50,7 +52,7 @@ checksum:
   algorithm: sha256
 
 snapshot:
-  name_template: "{{ incpatch .Version }}-next"
+  version_template: "{{ incpatch .Version }}-next"
 
 changelog:
   sort: asc
@@ -63,24 +65,31 @@ changelog:
       - Merge pull request
       - Merge branch
 
-# Homebrew tap - requires HOMEBREW_TAP_TOKEN secret
-brews:
-  - repository:
+# v1.0.0 already exists (2022 TypeScript/oclif release) and is a higher
+# semver than v0.1.0, so we must force this release to be GitHub "latest".
+release:
+  make_latest: true
+  draft: false
+  name_template: "v{{ .Version }}"
+
+# First Go CLI release does not publish to the Homebrew tap:
+# 1) HOMEBREW_TAP_TOKEN is not configured
+# 2) anypay/homebrew-anypay already has Formula/anypay.rb for the anypay-go
+#    server (0.0.7). Publishing a CLI cask under the same name would clobber it.
+# Set skip_upload to "auto" and add HOMEBREW_TAP_TOKEN once the cask name is decided.
+homebrew_casks:
+  - name: anypay-cli
+    repository:
       owner: anypay
       name: homebrew-anypay
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
-    directory: Formula
+    directory: Casks
     homepage: "https://www.anypayx.com"
     description: "Official CLI for Anypay - Bitcoin & Stablecoin Payments"
-    license: "MIT"
-    skip_upload: auto
-    install: |
-      bin.install "anypay"
-      bin.install_symlink "anypay" => "anypay-cli"
-    test: |
-      system "#{bin}/anypay", "--version"
+    skip_upload: true
+    binaries:
+      - anypay
     dependencies:
-      - name: git
+      - formula: git
 
 # Sign checksums with cosign (keyless via GitHub OIDC)
 signs:
