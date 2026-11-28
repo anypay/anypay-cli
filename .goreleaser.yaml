@@ -2,8 +2,8 @@ project_name: anypay
 
 before:
   hooks:
-    - go mod tidy
-    - go mod download
+    - sh -c "cd go && go mod tidy"
+    - sh -c "cd go && go mod download"
 
 builds:
   - id: anypay
@@ -24,9 +24,9 @@ builds:
         goarch: arm64
     ldflags:
       - -s -w
-      - -X main.version={{.Version}}
-      - -X main.commit={{.Commit}}
-      - -X main.date={{.Date}}
+      - -X github.com/anypay/anypay-cli/go/internal/cmd.version={{.Version}}
+      - -X github.com/anypay/anypay-cli/go/internal/cmd.commit={{.Commit}}
+      - -X github.com/anypay/anypay-cli/go/internal/cmd.date={{.Date}}
 
 archives:
   - format: tar.gz
@@ -40,9 +40,14 @@ archives:
     format_overrides:
       - goos: windows
         format: zip
+    files:
+      - README.md
+      - LICENSE
+      - RELEASING.md
 
 checksum:
   name_template: 'checksums.txt'
+  algorithm: sha256
 
 snapshot:
   name_template: "{{ incpatch .Version }}-next"
@@ -54,17 +59,38 @@ changelog:
       - '^docs:'
       - '^test:'
       - '^chore:'
+      - '^ci:'
       - Merge pull request
       - Merge branch
 
-# Homebrew tap configuration (not published initially)
-# brews:
-#   - repository:
-#       owner: anypay
-#       name: homebrew-anypay
-#     directory: Formula
-#     install: |
-#       bin.install "anypay"
-#       bin.install_symlink "anypay" => "anypay-cli"
-#     test: |
-#       system "#{bin}/anypay", "--version"
+# Homebrew tap - requires HOMEBREW_TAP_TOKEN secret
+brews:
+  - repository:
+      owner: anypay
+      name: homebrew-anypay
+      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+    directory: Formula
+    homepage: "https://www.anypayx.com"
+    description: "Official CLI for Anypay - Bitcoin & Stablecoin Payments"
+    license: "MIT"
+    skip_upload: auto
+    install: |
+      bin.install "anypay"
+      bin.install_symlink "anypay" => "anypay-cli"
+    test: |
+      system "#{bin}/anypay", "--version"
+    dependencies:
+      - name: git
+
+# Sign checksums with cosign (keyless via GitHub OIDC)
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sig"
+    certificate: "${artifact}.pem"
+    args:
+      - "sign-blob"
+      - "--yes"
+      - "--output-signature=${signature}"
+      - "--output-certificate=${certificate}"
+      - "${artifact}"
+    artifacts: checksum

@@ -9,6 +9,11 @@ import (
 
 var (
 	cfg *config.Config
+	
+	// Version information set via ldflags during build
+	version = "dev"
+	commit  = "none"
+	date    = "unknown"
 )
 
 // rootCmd represents the base command
@@ -26,9 +31,17 @@ func Execute() error {
 	return rootCmd.Execute()
 }
 
-// SetVersion sets version information
-func SetVersion(v, _, _ string) {
-	rootCmd.Version = v
+// SetVersion sets version information (for use by main.go)
+func SetVersion(v, c, d string) {
+	version = v
+	commit = c
+	date = d
+	if version != "" && version != "dev" {
+		rootCmd.Version = version
+	} else {
+		rootCmd.Version = "dev"
+	}
+	rootCmd.SetVersionTemplate("anypay version {{.Version}}\ncommit: " + commit + "\nbuilt: " + date + "\n")
 }
 
 func init() {
