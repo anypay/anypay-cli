@@ -1,0 +1,17 @@
+# CircleCI configuration is disabled - GitHub Actions now handles CI
+# See .github/workflows/go.yml and .github/workflows/ts.yml
+
+version: 2.1
+
+workflows:
+  version: 2
+  disabled:
+    jobs:
+      - placeholder
+
+jobs:
+  placeholder:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - run: echo "CI moved to GitHub Actions. See .github/workflows/"
