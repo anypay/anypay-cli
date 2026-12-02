@@ -31,15 +31,15 @@ The **Go implementation** is the **primary** and **recommended** CLI for Anypay.
 
 **Homebrew** (macOS/Linux):
 ```bash
-# Coming soon
-# brew install anypay/anypay/anypay
+brew install anypay/anypay/anypay
 ```
 
 **Direct download** from [GitHub Releases](https://github.com/anypay/anypay-cli/releases)
 
-**Go install**:
+**Build from source** (requires Go):
 ```bash
-go install github.com/anypay/anypay-cli/go/cmd/anypay@latest
+git clone https://github.com/anypay/anypay-cli.git
+cd anypay-cli/go && go build -o anypay ./cmd/anypay
 ```
 
 #### Quickstart
