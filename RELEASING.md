@@ -6,7 +6,6 @@ This document describes how to cut a new release of the Go CLI and how users can
 
 - Maintainer access to the `anypay/anypay-cli` repository
 - GPG key configured for signing git tags
-- (Optional) `HOMEBREW_TAP_TOKEN` secret configured in GitHub for Homebrew tap publishing
 
 ## Cutting a Release
 
@@ -56,7 +55,7 @@ This will:
 1. Run GoReleaser to build binaries for all platforms
 2. Create a GitHub Release with artifacts and changelog
 3. Sign the checksums file with cosign (keyless, via GitHub OIDC)
-4. (Optional) Publish to Homebrew tap if `HOMEBREW_TAP_TOKEN` is configured
+4. (Manual) Bump the Homebrew tap formula; see "Homebrew Publishing" below
 
 SLSA provenance via GitHub artifact attestations is not enabled: the repository is private and the anypay org plan does not include that feature. Re-enable `actions/attest-build-provenance` after making the repo public or upgrading the plan. Cosign keyless signatures on `checksums.txt` remain the release integrity check.
 
@@ -145,26 +144,7 @@ git show v0.2.0 --show-signature
 
 ## Homebrew Publishing
 
-Homebrew tap publishing requires the `HOMEBREW_TAP_TOKEN` secret configured in GitHub.
-
-### Setting Up Homebrew Publishing
-
-1. Create a GitHub Personal Access Token with `repo` scope for the `anypay/homebrew-anypay` repository
-2. Add it as a repository secret named `HOMEBREW_TAP_TOKEN` in `anypay/anypay-cli`
-3. The release workflow will automatically update the Homebrew formula on new releases
-
-If `HOMEBREW_TAP_TOKEN` is not configured, the release will still succeed but Homebrew publishing will be skipped.
-
-Homebrew upload is skipped automatically when `HOMEBREW_TAP_TOKEN` is unset, so a Go CLI release stays green without that secret. Once the token is set, GoReleaser will publish a Cask to `anypay/homebrew-anypay` named `anypay` (the Go CLI replaces the old anypay-go formula).
-
-TypeScript/`@anypay/cli` npm publishes are not triggered by `v*` tags. Cut those separately (for example from `ts/` with an npm token) so a Go release cannot publish or fail an old oclif npm workflow.
-
-### Secret Requirements
-
-| Secret Name | Scope | Required For | Description |
-|-------------|-------|--------------|-------------|
-| `GITHUB_TOKEN` | Automatic | Releases | GitHub Actions provides this automatically |
-| `HOMEBREW_TAP_TOKEN` | `repo` on `anypay/homebrew-anypay` | Homebrew tap | Personal Access Token with repo write access |
+GoReleaser does not publish to the Homebrew tap (cask upload is disabled in `.goreleaser.yaml`, since a Cask named `anypay` would conflict with the tap's formula). After each release, open a PR on `anypay/homebrew-anypay` that bumps `BUILD_VERSION` and the four sha256 values in `Formula/anypay.rb` from the release's `checksums.txt`, and check `brew install anypay/anypay/anypay` and `anypay --version`.
 
 ## Versioning Guidelines
 
