@@ -21,10 +21,12 @@ func TestClient_CreateInvoice(t *testing.T) {
 			t.Errorf("Expected Basic auth test-uid:(empty)")
 		}
 
+		// Server validator (anypay/anypay src/server/v0/plugins/merchant_app.ts POST /invoices)
+		// requires "amount" (Joi schema), not "value"
 		var body map[string]interface{}
 		json.NewDecoder(r.Body).Decode(&body)
-		if body["value"] != "100" {
-			t.Errorf("Expected value 100, got %v", body["value"])
+		if body["amount"] != "100" {
+			t.Errorf("Expected amount 100, got %v", body["amount"])
 		}
 		if body["webhook_url"] != "https://example.com/hook" {
 			t.Errorf("Expected webhook_url")

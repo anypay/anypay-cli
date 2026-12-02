@@ -41,7 +41,7 @@ func init() {
 	invoiceCmd.AddCommand(invoiceCreateCmd)
 	invoiceCmd.AddCommand(invoiceCancelCmd)
 
-	invoiceCreateCmd.Flags().StringVarP(&invoiceValue, "value", "v", "", "Amount to collect (required)")
+	invoiceCreateCmd.Flags().StringVarP(&invoiceValue, "value", "v", "", "Amount to collect (sent as 'amount' in request body) (required)")
 	invoiceCreateCmd.Flags().StringVarP(&invoiceWebhookURL, "webhook-url", "w", "", "URL to receive invoice update webhooks")
 	invoiceCreateCmd.Flags().StringVarP(&invoiceRedirectURL, "redirect-url", "r", "", "URL to redirect the payer after web checkout")
 	invoiceCreateCmd.Flags().StringVarP(&invoiceMemo, "memo", "m", "", "Memo displayed in supported wallets")

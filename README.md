@@ -48,7 +48,7 @@ go install github.com/anypay/anypay-cli/go/cmd/anypay@latest
 # Authenticate
 anypay login --email=your-email@example.com
 
-# Create an invoice
+# Create an invoice (--value flag sends "amount" field to API)
 anypay invoice create --value 100
 
 # Request payment for a specific coin
