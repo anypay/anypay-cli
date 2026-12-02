@@ -30,7 +30,7 @@ var invoiceCancelCmd = &cobra.Command{
 }
 
 var (
-	invoiceValue       string
+	invoiceAmount      string
 	invoiceWebhookURL  string
 	invoiceRedirectURL string
 	invoiceMemo        string
@@ -41,11 +41,16 @@ func init() {
 	invoiceCmd.AddCommand(invoiceCreateCmd)
 	invoiceCmd.AddCommand(invoiceCancelCmd)
 
-	invoiceCreateCmd.Flags().StringVarP(&invoiceValue, "value", "v", "", "Amount to collect (sent as 'amount' in request body) (required)")
+	invoiceCreateCmd.Flags().StringVar(&invoiceAmount, "amount", "", "Amount to collect (required)")
+	// --value is the old name for --amount. It still works but prints a
+	// deprecation warning on stderr and is hidden from help.
+	invoiceCreateCmd.Flags().StringVarP(&invoiceAmount, "value", "v", "", "Deprecated alias for --amount")
+	invoiceCreateCmd.Flags().MarkDeprecated("value", "use --amount instead")
 	invoiceCreateCmd.Flags().StringVarP(&invoiceWebhookURL, "webhook-url", "w", "", "URL to receive invoice update webhooks")
 	invoiceCreateCmd.Flags().StringVarP(&invoiceRedirectURL, "redirect-url", "r", "", "URL to redirect the payer after web checkout")
 	invoiceCreateCmd.Flags().StringVarP(&invoiceMemo, "memo", "m", "", "Memo displayed in supported wallets")
-	invoiceCreateCmd.MarkFlagRequired("value")
+	invoiceCreateCmd.MarkFlagsOneRequired("amount", "value")
+	invoiceCreateCmd.MarkFlagsMutuallyExclusive("amount", "value")
 
 	invoiceCancelCmd.Flags().StringVarP(&invoiceCancelUID, "uid", "u", "", "Invoice UID to cancel (required)")
 	invoiceCancelCmd.MarkFlagRequired("uid")
@@ -76,7 +81,7 @@ func runInvoiceCreate(cmd *cobra.Command, args []string) error {
 	client := api.NewClient(cfg.APIBase, cfg.Verbose)
 
 	req := &api.CreateInvoiceRequest{
-		Value:       invoiceValue,
+		Amount:      invoiceAmount,
 		WebhookURL:  invoiceWebhookURL,
 		RedirectURL: invoiceRedirectURL,
 		Memo:        invoiceMemo,

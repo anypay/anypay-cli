@@ -20,8 +20,9 @@ type InvoiceEnvelope struct {
 
 // CreateInvoiceRequest represents the invoice creation request
 type CreateInvoiceRequest struct {
-	// Value is the amount field - kept as "Value" for backward compatibility with flag name
-	Value       string `json:"amount"`
+	// Amount is sent as "amount", the key the server's POST /invoices Joi
+	// validator requires (anypay/anypay src/server/v0/plugins/merchant_app.ts).
+	Amount      string `json:"amount"`
 	WebhookURL  string `json:"webhook_url,omitempty"`
 	RedirectURL string `json:"redirect_url,omitempty"`
 	Memo        string `json:"memo,omitempty"`
@@ -30,7 +31,7 @@ type CreateInvoiceRequest struct {
 // CreateInvoice creates a new invoice
 func (c *Client) CreateInvoice(req *CreateInvoiceRequest, uid string) (map[string]interface{}, error) {
 	body := make(map[string]interface{})
-	body["amount"] = req.Value
+	body["amount"] = req.Amount
 	if req.WebhookURL != "" {
 		body["webhook_url"] = req.WebhookURL
 	}
