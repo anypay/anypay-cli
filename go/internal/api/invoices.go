@@ -1,104 +1,62 @@
 package api
 
 import (
+	"encoding/json"
 	"fmt"
+
+	anypay "github.com/anypay/anypay-go"
 )
 
-// Invoice represents an invoice
-type Invoice struct {
-	UID            string                   `json:"uid"`
-	URI            string                   `json:"uri,omitempty"`
-	PaymentOptions []map[string]interface{} `json:"payment_options,omitempty"`
-	// Pass through all other fields
-	Extra map[string]interface{} `json:"-"`
-}
-
-// InvoiceEnvelope wraps an invoice response
-type InvoiceEnvelope struct {
-	Invoice map[string]interface{} `json:"invoice"`
-}
-
-// CreateInvoiceRequest represents the invoice creation request
+// CreateInvoiceRequest is what `anypay invoice create` sends.
 type CreateInvoiceRequest struct {
-	// Amount is sent as "amount", the key the server's POST /invoices Joi
-	// validator requires (anypay/anypay src/server/v0/plugins/merchant_app.ts).
-	Amount      string `json:"amount"`
-	WebhookURL  string `json:"webhook_url,omitempty"`
-	RedirectURL string `json:"redirect_url,omitempty"`
-	Memo        string `json:"memo,omitempty"`
+	// Amount is a decimal string such as "52.00". It is sent as given.
+	Amount      string
+	WebhookURL  string
+	RedirectURL string
+	Memo        string
 }
 
-// CreateInvoice creates a new invoice
+// CreateInvoice creates an invoice with the account access token
+// (POST /invoices) and returns the invoice object as the server sent it.
 func (c *Client) CreateInvoice(req *CreateInvoiceRequest, uid string) (map[string]interface{}, error) {
-	body := make(map[string]interface{})
-	body["amount"] = req.Amount
-	if req.WebhookURL != "" {
-		body["webhook_url"] = req.WebhookURL
-	}
-	if req.RedirectURL != "" {
-		body["redirect_url"] = req.RedirectURL
-	}
-	if req.Memo != "" {
-		body["memo"] = req.Memo
-	}
-
-	auth := &AuthConfig{
-		BasicUsername: uid,
-		BasicPassword: "",
-	}
-
-	resp, err := c.Do("POST", "/invoices", body, auth)
+	amount, err := anypay.ParseDecimal(req.Amount)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("invalid amount %q: use a plain decimal such as 10 or 10.50", req.Amount)
 	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == 401 {
-		return nil, fmt.Errorf("authentication failed")
+	inv, err := c.sdk.With(anypay.WithAccessToken(uid)).Invoices.CreateLegacy(ctx(), anypay.CreateInvoiceParams{
+		Amount:      amount,
+		WebhookURL:  req.WebhookURL,
+		RedirectURL: req.RedirectURL,
+		Memo:        req.Memo,
+	})
+	if err != nil {
+		if statusCode(err) == 401 {
+			return nil, fmt.Errorf("authentication failed")
+		}
+		return nil, fmt.Errorf("failed to create invoice: %s", errorMessage(err))
 	}
-
-	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("failed to create invoice: %s", GetErrorMessage(resp))
-	}
-
-	var envelope InvoiceEnvelope
-	if err := ParseResponse(resp, &envelope); err != nil {
-		return nil, err
-	}
-
-	return envelope.Invoice, nil
+	return toMap(inv.Raw)
 }
 
-// CancelInvoice cancels an invoice
+// CancelInvoice cancels an invoice (DELETE /invoices/{uid}). The server
+// answers with the cancelled record; if it is wrapped in "invoice", the inner
+// object is returned.
 func (c *Client) CancelInvoice(invoiceUID, authUID string) (map[string]interface{}, error) {
-	auth := &AuthConfig{
-		BasicUsername: authUID,
-		BasicPassword: "",
-	}
-
-	path := fmt.Sprintf("/invoices/%s", invoiceUID)
-	resp, err := c.Do("DELETE", path, nil, auth)
+	res, err := c.sdk.With(anypay.WithAccessToken(authUID)).Invoices.Cancel(ctx(), invoiceUID)
 	if err != nil {
-		return nil, err
+		switch statusCode(err) {
+		case 401:
+			return nil, fmt.Errorf("authentication failed")
+		case 404:
+			return nil, fmt.Errorf("invoice not found")
+		}
+		return nil, fmt.Errorf("failed to cancel invoice: %s", errorMessage(err))
 	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == 401 {
-		return nil, fmt.Errorf("authentication failed")
+	var envelope struct {
+		Invoice json.RawMessage `json:"invoice"`
 	}
-
-	if resp.StatusCode == 404 {
-		return nil, fmt.Errorf("invoice not found")
+	if json.Unmarshal(res.Raw, &envelope) == nil && len(envelope.Invoice) > 0 && envelope.Invoice[0] == '{' {
+		return toMap(envelope.Invoice)
 	}
-
-	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("failed to cancel invoice: %s", GetErrorMessage(resp))
-	}
-
-	var envelope InvoiceEnvelope
-	if err := ParseResponse(resp, &envelope); err != nil {
-		return nil, err
-	}
-
-	return envelope.Invoice, nil
+	return toMap(res.Raw)
 }

@@ -2,74 +2,43 @@ package api
 
 import (
 	"fmt"
+
+	anypay "github.com/anypay/anypay-go"
 )
 
-// AccessTokenResponse represents the POST /access_tokens response
+// AccessTokenResponse is the POST /access_tokens answer the CLI stores.
 type AccessTokenResponse struct {
 	Email     string `json:"email"`
 	AccountID int    `json:"account_id"`
 	UID       string `json:"uid"`
 }
 
-// LoginResponse represents the POST /v1/api/account/login response
+// LoginResponse is the POST /v1/api/account/login answer the CLI stores.
 type LoginResponse struct {
 	AccessToken string `json:"accessToken"`
 }
 
-// CreateAccessToken calls POST /access_tokens
+// CreateAccessToken gets an account access token with email and password
+// (POST /access_tokens).
 func (c *Client) CreateAccessToken(email, password string) (*AccessTokenResponse, error) {
-	auth := &AuthConfig{
-		BasicUsername: email,
-		BasicPassword: password,
-	}
-
-	resp, err := c.Do("POST", "/access_tokens", map[string]interface{}{}, auth)
+	tok, err := c.sdk.With(anypay.WithEmailPassword(email, password)).Account.CreateAccessToken(ctx())
 	if err != nil {
-		return nil, err
+		if statusCode(err) == 401 {
+			return nil, fmt.Errorf("invalid email or password")
+		}
+		return nil, fmt.Errorf("failed to create access token: %s", errorMessage(err))
 	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == 401 {
-		return nil, fmt.Errorf("invalid email or password")
-	}
-
-	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("failed to create access token: %s", GetErrorMessage(resp))
-	}
-
-	var result AccessTokenResponse
-	if err := ParseResponse(resp, &result); err != nil {
-		return nil, err
-	}
-
-	return &result, nil
+	return &AccessTokenResponse{Email: tok.Email, AccountID: int(tok.AccountID), UID: tok.UID}, nil
 }
 
-// AccountLogin calls POST /v1/api/account/login
+// AccountLogin logs in and returns the JWT (POST /v1/api/account/login).
 func (c *Client) AccountLogin(email, password string) (*LoginResponse, error) {
-	body := map[string]string{
-		"email":    email,
-		"password": password,
-	}
-
-	resp, err := c.Do("POST", "/v1/api/account/login", body, nil)
+	res, err := c.sdk.Account.Login(ctx(), email, password)
 	if err != nil {
-		return nil, err
+		if statusCode(err) == 401 {
+			return nil, fmt.Errorf("invalid email or password")
+		}
+		return nil, fmt.Errorf("failed to login: %s", errorMessage(err))
 	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == 401 {
-		return nil, fmt.Errorf("invalid email or password")
-	}
-
-	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("failed to login: %s", GetErrorMessage(resp))
-	}
-
-	var result LoginResponse
-	if err := ParseResponse(resp, &result); err != nil {
-		return nil, err
-	}
-
-	return &result, nil
+	return &LoginResponse{AccessToken: res.AccessToken}, nil
 }

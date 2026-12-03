@@ -1,80 +1,51 @@
 package api
 
 import (
+	"encoding/json"
 	"fmt"
+
+	anypay "github.com/anypay/anypay-go"
 )
 
-// PaymentRequestTemplate represents the payment request template
-type PaymentRequestTemplate struct {
-	Currency string                   `json:"currency"`
-	Chain    string                   `json:"chain"`
-	To       []map[string]interface{} `json:"to"`
-}
-
-// PaymentRequestOptions represents the payment request options
-type PaymentRequestOptions struct {
-	WebhookURL  string `json:"webhook_url,omitempty"`
-	RedirectURL string `json:"redirect_url,omitempty"`
-	Memo        string `json:"memo,omitempty"`
-}
-
-// CreatePaymentRequest creates a payment request
+// CreatePaymentRequest creates a payment request with an app token (POST /r).
+// The body has one template entry with one output; options are sent as
+// webhook_url, redirect_url and memo, the keys the server handler stores.
 func (c *Client) CreatePaymentRequest(asset, chain, denomination, to, value, webhookURL, redirectURL, memo, apiKey string) (map[string]interface{}, error) {
-	template := []map[string]interface{}{
-		{
-			"currency": asset,
-			"chain":    chain,
-			"to": []map[string]interface{}{
-				{
-					"address":  to,
-					"amount":   value,
-					"currency": denomination,
-				},
-			},
-		},
-	}
-
-	body := map[string]interface{}{
-		"template": template,
-	}
-
-	options := make(map[string]interface{})
-	if webhookURL != "" {
-		options["webhook_url"] = webhookURL
-	}
-	if redirectURL != "" {
-		options["redirect_url"] = redirectURL
-	}
-	if memo != "" {
-		options["memo"] = memo
-	}
-
-	if len(options) > 0 {
-		body["options"] = options
-	}
-
-	auth := &AuthConfig{
-		BasicUsername: apiKey,
-		BasicPassword: "",
-	}
-
-	resp, err := c.Do("POST", "/r", body, auth)
+	amount, err := anypay.ParseDecimal(value)
 	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == 401 {
-		return nil, fmt.Errorf("authentication failed")
+		return nil, fmt.Errorf("invalid amount %q: use a plain decimal such as 10 or 10.50", value)
 	}
 
-	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("failed to create payment request: %s", GetErrorMessage(resp))
+	params := anypay.CreatePaymentRequestParams{
+		Template: []anypay.PaymentTemplate{{
+			Currency: asset,
+			Chain:    chain,
+			To: []anypay.PaymentTemplateOutput{{
+				Address:  to,
+				Amount:   amount,
+				Currency: denomination,
+			}},
+		}},
+	}
+	if webhookURL != "" || redirectURL != "" || memo != "" {
+		params.Options = &anypay.PaymentRequestOptions{
+			WebhookURL:  webhookURL,
+			RedirectURL: redirectURL,
+			Memo:        memo,
+		}
+	}
+
+	pr, err := c.sdk.With(anypay.WithAppToken(apiKey)).PaymentRequests.Create(ctx(), params)
+	if err != nil {
+		if statusCode(err) == 401 {
+			return nil, fmt.Errorf("authentication failed")
+		}
+		return nil, fmt.Errorf("failed to create payment request: %s", errorMessage(err))
 	}
 
 	var result map[string]interface{}
-	if err := ParseResponse(resp, &result); err != nil {
-		return nil, err
+	if err := json.Unmarshal(pr.Raw, &result); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
 	}
 
 	// SDK behavior: set uid from invoice_uid
