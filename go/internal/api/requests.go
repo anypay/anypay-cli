@@ -3,56 +3,39 @@ package api
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
 
 	anypay "github.com/anypay/anypay-go"
 )
 
 // CreatePaymentRequest creates a payment request with an app token (POST /r).
-//
-// The body is built here and sent through the library's raw Client.Do, not
-// PaymentRequests.Create: the CLI has always sent the amount as a string and
-// the options as webhook_url, redirect_url and memo. The server handler reads
-// options.webhook_url and options.redirect_url (anypay-spec openapi
-// x-anypay-compat on createPaymentRequest), while the library sends webhook
-// and redirect, which the server accepts but does not store.
+// The body has one template entry with one output; options are sent as
+// webhook_url, redirect_url and memo, the keys the server handler stores.
 func (c *Client) CreatePaymentRequest(asset, chain, denomination, to, value, webhookURL, redirectURL, memo, apiKey string) (map[string]interface{}, error) {
-	body := map[string]interface{}{
-		"template": []map[string]interface{}{
-			{
-				"currency": asset,
-				"chain":    chain,
-				"to": []map[string]interface{}{
-					{
-						"address":  to,
-						"amount":   value,
-						"currency": denomination,
-					},
-				},
-			},
-		},
+	amount, err := anypay.ParseDecimal(value)
+	if err != nil {
+		return nil, fmt.Errorf("invalid amount %q: use a plain decimal such as 10 or 10.50", value)
 	}
 
-	options := make(map[string]interface{})
-	if webhookURL != "" {
-		options["webhook_url"] = webhookURL
+	params := anypay.CreatePaymentRequestParams{
+		Template: []anypay.PaymentTemplate{{
+			Currency: asset,
+			Chain:    chain,
+			To: []anypay.PaymentTemplateOutput{{
+				Address:  to,
+				Amount:   amount,
+				Currency: denomination,
+			}},
+		}},
 	}
-	if redirectURL != "" {
-		options["redirect_url"] = redirectURL
-	}
-	if memo != "" {
-		options["memo"] = memo
-	}
-	if len(options) > 0 {
-		body["options"] = options
+	if webhookURL != "" || redirectURL != "" || memo != "" {
+		params.Options = &anypay.PaymentRequestOptions{
+			WebhookURL:  webhookURL,
+			RedirectURL: redirectURL,
+			Memo:        memo,
+		}
 	}
 
-	resp, err := c.sdk.With(anypay.WithAppToken(apiKey)).Do(ctx(), anypay.Request{
-		Method: http.MethodPost,
-		Path:   "/r",
-		Auth:   anypay.AuthAppToken,
-		Body:   body,
-	})
+	pr, err := c.sdk.With(anypay.WithAppToken(apiKey)).PaymentRequests.Create(ctx(), params)
 	if err != nil {
 		if statusCode(err) == 401 {
 			return nil, fmt.Errorf("authentication failed")
@@ -61,7 +44,7 @@ func (c *Client) CreatePaymentRequest(asset, chain, denomination, to, value, web
 	}
 
 	var result map[string]interface{}
-	if err := json.Unmarshal(resp.Body, &result); err != nil {
+	if err := json.Unmarshal(pr.Raw, &result); err != nil {
 		return nil, fmt.Errorf("failed to parse response: %w", err)
 	}
 

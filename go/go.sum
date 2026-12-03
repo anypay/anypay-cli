@@ -1,5 +1,5 @@
-github.com/anypay/anypay-go v0.0.0-20261203004400-d1c9c10f2825 h1:9wr9nVkuqLPOYMCB6hhgGCalWmOVqFYR8z7IcGkpsjw=
-github.com/anypay/anypay-go v0.0.0-20261203004400-d1c9c10f2825/go.mod h1:G/VE5GNPK8hdmh2Hk5AaotFAfWit1MmydXND4mY1PGE=
+github.com/anypay/anypay-go v0.0.0-20261203005112-09e66f72a81a h1:OzaI7B/PRhUySCCBrIZTdi+EpljEcTf71LsGYrVkrLk=
+github.com/anypay/anypay-go v0.0.0-20261203005112-09e66f72a81a/go.mod h1:G/VE5GNPK8hdmh2Hk5AaotFAfWit1MmydXND4mY1PGE=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
 github.com/gorilla/websocket v1.5.3 h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg=
 github.com/gorilla/websocket v1.5.3/go.mod h1:YR8l580nyteQvAITg2hZ9XVh4b55+EU/adAjf1fMHhE=
