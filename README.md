@@ -48,8 +48,8 @@ cd anypay-cli/go && go build -o anypay ./cmd/anypay
 # Authenticate
 anypay login --email=your-email@example.com
 
-# Create an invoice
-anypay invoice create --value 100
+# Create an invoice (sends "amount" to POST /invoices)
+anypay invoice create --amount 100
 
 # Request payment for a specific coin
 anypay request simple \
@@ -79,6 +79,8 @@ anypay subscribe app --auth-token YOUR_TOKEN
 | `anypay logs` | Stream account events (alias of subscribe app) |
 
 Run `anypay help` or `anypay help <command>` for detailed usage.
+
+> **Deprecated:** `anypay invoice create --value` (and `-v`) still works as an alias for `--amount`, but prints a deprecation warning. Use `--amount`.
 
 ---
 

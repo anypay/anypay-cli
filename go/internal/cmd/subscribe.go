@@ -189,7 +189,7 @@ func createAndShowInvoice() error {
 	client := api.NewClient(cfg.APIBase, cfg.Verbose)
 
 	req := &api.CreateInvoiceRequest{
-		Value:       subscribeInvoiceValue,
+		Amount:      subscribeInvoiceValue,
 		WebhookURL:  subscribeWebhookURL,
 		RedirectURL: subscribeRedirectURL,
 		Memo:        subscribeMemo,
