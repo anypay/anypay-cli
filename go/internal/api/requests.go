@@ -1,41 +1,36 @@
 package api
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http"
+
+	anypay "github.com/anypay/anypay-go"
 )
 
-// PaymentRequestTemplate represents the payment request template
-type PaymentRequestTemplate struct {
-	Currency string                   `json:"currency"`
-	Chain    string                   `json:"chain"`
-	To       []map[string]interface{} `json:"to"`
-}
-
-// PaymentRequestOptions represents the payment request options
-type PaymentRequestOptions struct {
-	WebhookURL  string `json:"webhook_url,omitempty"`
-	RedirectURL string `json:"redirect_url,omitempty"`
-	Memo        string `json:"memo,omitempty"`
-}
-
-// CreatePaymentRequest creates a payment request
+// CreatePaymentRequest creates a payment request with an app token (POST /r).
+//
+// The body is built here and sent through the library's raw Client.Do, not
+// PaymentRequests.Create: the CLI has always sent the amount as a string and
+// the options as webhook_url, redirect_url and memo. The server handler reads
+// options.webhook_url and options.redirect_url (anypay-spec openapi
+// x-anypay-compat on createPaymentRequest), while the library sends webhook
+// and redirect, which the server accepts but does not store.
 func (c *Client) CreatePaymentRequest(asset, chain, denomination, to, value, webhookURL, redirectURL, memo, apiKey string) (map[string]interface{}, error) {
-	template := []map[string]interface{}{
-		{
-			"currency": asset,
-			"chain":    chain,
-			"to": []map[string]interface{}{
-				{
-					"address":  to,
-					"amount":   value,
-					"currency": denomination,
+	body := map[string]interface{}{
+		"template": []map[string]interface{}{
+			{
+				"currency": asset,
+				"chain":    chain,
+				"to": []map[string]interface{}{
+					{
+						"address":  to,
+						"amount":   value,
+						"currency": denomination,
+					},
 				},
 			},
 		},
-	}
-
-	body := map[string]interface{}{
-		"template": template,
 	}
 
 	options := make(map[string]interface{})
@@ -48,33 +43,26 @@ func (c *Client) CreatePaymentRequest(asset, chain, denomination, to, value, web
 	if memo != "" {
 		options["memo"] = memo
 	}
-
 	if len(options) > 0 {
 		body["options"] = options
 	}
 
-	auth := &AuthConfig{
-		BasicUsername: apiKey,
-		BasicPassword: "",
-	}
-
-	resp, err := c.Do("POST", "/r", body, auth)
+	resp, err := c.sdk.With(anypay.WithAppToken(apiKey)).Do(ctx(), anypay.Request{
+		Method: http.MethodPost,
+		Path:   "/r",
+		Auth:   anypay.AuthAppToken,
+		Body:   body,
+	})
 	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode == 401 {
-		return nil, fmt.Errorf("authentication failed")
-	}
-
-	if resp.StatusCode != 200 {
-		return nil, fmt.Errorf("failed to create payment request: %s", GetErrorMessage(resp))
+		if statusCode(err) == 401 {
+			return nil, fmt.Errorf("authentication failed")
+		}
+		return nil, fmt.Errorf("failed to create payment request: %s", errorMessage(err))
 	}
 
 	var result map[string]interface{}
-	if err := ParseResponse(resp, &result); err != nil {
-		return nil, err
+	if err := json.Unmarshal(resp.Body, &result); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
 	}
 
 	// SDK behavior: set uid from invoice_uid

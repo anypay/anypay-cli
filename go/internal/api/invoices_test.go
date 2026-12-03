@@ -72,7 +72,8 @@ func TestClient_CreateInvoice(t *testing.T) {
 // The server validator (anypay/anypay src/server/v0/plugins/merchant_app.ts,
 // POST /invoices, Joi schema) accepts these keys: "amount" (required),
 // "webhook_url", "redirect_url", "memo". It does not accept "value".
-// encoding/json sorts map keys, so the body is byte-for-byte deterministic.
+// The body is encoded by anypay-go's CreateInvoiceParams, so keys follow that
+// struct's field order and the body is byte-for-byte deterministic.
 func TestClient_CreateInvoice_ExactBody(t *testing.T) {
 	tests := []struct {
 		name string
@@ -92,7 +93,7 @@ func TestClient_CreateInvoice_ExactBody(t *testing.T) {
 				RedirectURL: "https://example.com/redirect",
 				Memo:        "test memo",
 			},
-			want: `{"amount":"52.00","memo":"test memo","redirect_url":"https://example.com/redirect","webhook_url":"https://example.com/hook"}`,
+			want: `{"amount":"52.00","redirect_url":"https://example.com/redirect","webhook_url":"https://example.com/hook","memo":"test memo"}`,
 		},
 	}
 
@@ -175,5 +176,38 @@ func TestClient_CancelInvoice_NotFound(t *testing.T) {
 	}
 	if err.Error() != "invoice not found" {
 		t.Errorf("Expected 'invoice not found', got %v", err)
+	}
+}
+
+// The spec documents the cancel answer as the flat record, not wrapped in
+// "invoice". Both shapes print the record.
+func TestClient_CancelInvoice_FlatBody(t *testing.T) {
+	s := jsonServer(t, 200, `{"uid":"inv-123","account_id":1,"status":"cancelled"}`, nil)
+	invoice, err := NewClient(s.URL, false).CancelInvoice("inv-123", "test-uid")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if invoice["uid"] != "inv-123" || invoice["status"] != "cancelled" {
+		t.Errorf("invoice = %v", invoice)
+	}
+}
+
+func TestClient_CreateInvoice_InvalidAmount(t *testing.T) {
+	calls := 0
+	s := jsonServer(t, 200, `{}`, func(*http.Request) { calls++ })
+	_, err := NewClient(s.URL, false).CreateInvoice(&CreateInvoiceRequest{Amount: "1e3"}, "test-uid")
+	if err == nil {
+		t.Fatal("expected an error")
+	}
+	if calls != 0 {
+		t.Errorf("request sent for an invalid amount")
+	}
+}
+
+func TestClient_CreateInvoice_ServerError(t *testing.T) {
+	s := jsonServer(t, 400, `{"statusCode":400,"error":"Bad Request","message":"\"amount\" is required"}`, nil)
+	_, err := NewClient(s.URL, false).CreateInvoice(&CreateInvoiceRequest{Amount: "1"}, "test-uid")
+	if err == nil || err.Error() != "failed to create invoice: Bad Request" {
+		t.Errorf("err = %v", err)
 	}
 }

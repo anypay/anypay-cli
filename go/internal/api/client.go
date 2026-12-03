@@ -1,130 +1,89 @@
+// Package api adapts the Anypay Go client library (github.com/anypay/anypay-go)
+// to what the CLI commands need: the same method names, result shapes, error
+// messages and exit-code signals the commands used before the library existed.
+// HTTP, authentication and encoding are done by the library.
 package api
 
 import (
-	"bytes"
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"io"
-	"net/http"
 	"runtime"
 	"strings"
-	"time"
+
+	anypay "github.com/anypay/anypay-go"
 )
 
-// Client is the API client for Anypay
+// Version is the CLI version sent in the User-Agent. It is "dev" unless set
+// at build time.
+var Version = "dev"
+
+// Client is the CLI's API client. It wraps an *anypay.Client.
 type Client struct {
-	BaseURL    string
-	HTTPClient *http.Client
-	UserAgent  string
-	Verbose    bool
+	sdk     *anypay.Client
+	Verbose bool
 }
 
-// NewClient creates a new API client
+// NewClient creates a client for baseURL (for example https://api.anypayx.com).
 func NewClient(baseURL string, verbose bool) *Client {
-	version := "dev" // Will be set by build
+	ua := fmt.Sprintf("anypay/%s (%s; %s; go%s)", Version, runtime.GOOS, runtime.GOARCH, runtime.Version())
 	return &Client{
-		BaseURL: strings.TrimSuffix(baseURL, "/"),
-		HTTPClient: &http.Client{
-			Timeout: 30 * time.Second,
-		},
-		UserAgent: fmt.Sprintf("anypay/%s (%s; %s; go%s)", version, runtime.GOOS, runtime.GOARCH, runtime.Version()),
-		Verbose:   verbose,
+		sdk: anypay.New(
+			anypay.WithBaseURL(strings.TrimSuffix(baseURL, "/")),
+			anypay.WithUserAgent(ua),
+		),
+		Verbose: verbose,
 	}
 }
 
-// Do executes an HTTP request
-func (c *Client) Do(method, path string, body interface{}, auth *AuthConfig) (*http.Response, error) {
-	var reqBody io.Reader
-	if body != nil {
-		jsonData, err := json.Marshal(body)
-		if err != nil {
-			return nil, fmt.Errorf("failed to marshal request body: %w", err)
-		}
-		reqBody = bytes.NewReader(jsonData)
+// statusCode returns the HTTP status of an API error, or 0 for any other
+// error. A request the library refused to send for lack of credentials counts
+// as 401, which is what the server answered before the library checked.
+func statusCode(err error) int {
+	var ae *anypay.APIError
+	if errors.As(err, &ae) {
+		return ae.StatusCode
 	}
-
-	url := c.BaseURL + path
-	req, err := http.NewRequest(method, url, reqBody)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+	if errors.Is(err, anypay.ErrNoCredentials) {
+		return 401
 	}
-
-	req.Header.Set("User-Agent", c.UserAgent)
-	req.Header.Set("Accept", "application/json")
-	if body != nil {
-		req.Header.Set("Content-Type", "application/json")
-	}
-
-	if auth != nil {
-		if auth.BasicUsername != "" {
-			req.SetBasicAuth(auth.BasicUsername, auth.BasicPassword)
-		}
-		if auth.BearerToken != "" {
-			req.Header.Set("Authorization", "Bearer "+auth.BearerToken)
-		}
-	}
-
-	if c.Verbose {
-		fmt.Fprintf(io.Discard, "HTTP %s %s\n", method, url)
-	}
-
-	resp, err := c.HTTPClient.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("HTTP request failed: %w", err)
-	}
-
-	if c.Verbose {
-		fmt.Fprintf(io.Discard, "HTTP %d\n", resp.StatusCode)
-	}
-
-	return resp, nil
+	return 0
 }
 
-// AuthConfig holds authentication configuration
-type AuthConfig struct {
-	BasicUsername string
-	BasicPassword string
-	BearerToken   string
-}
-
-// ParseResponse parses a JSON response
-func ParseResponse(resp *http.Response, v interface{}) error {
-	defer resp.Body.Close()
-	
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return fmt.Errorf("failed to read response body: %w", err)
+// errorMessage gives the message the CLI has always printed for a failed
+// call: the body's "error" field, else its "message" field, else a short raw
+// body, else "HTTP <status>". Errors without a response print as they are.
+func errorMessage(err error) string {
+	var ae *anypay.APIError
+	if !errors.As(err, &ae) {
+		return err.Error()
 	}
-
-	if err := json.Unmarshal(body, v); err != nil {
-		return fmt.Errorf("failed to parse response: %w", err)
-	}
-
-	return nil
-}
-
-// GetErrorMessage extracts error message from response
-func GetErrorMessage(resp *http.Response) string {
-	defer resp.Body.Close()
-	
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return fmt.Sprintf("HTTP %d", resp.StatusCode)
-	}
-
-	var errResp map[string]interface{}
-	if json.Unmarshal(body, &errResp) == nil {
-		if msg, ok := errResp["error"].(string); ok {
+	var body map[string]interface{}
+	if json.Unmarshal(ae.Body, &body) == nil {
+		if msg, ok := body["error"].(string); ok {
 			return msg
 		}
-		if msg, ok := errResp["message"].(string); ok {
+		if msg, ok := body["message"].(string); ok {
 			return msg
 		}
 	}
-
-	if len(body) > 0 && len(body) < 200 {
-		return string(body)
+	if len(ae.Body) > 0 && len(ae.Body) < 200 {
+		return string(ae.Body)
 	}
-
-	return fmt.Sprintf("HTTP %d", resp.StatusCode)
+	return fmt.Sprintf("HTTP %d", ae.StatusCode)
 }
+
+// toMap decodes a raw JSON object for printing. A null or empty body gives nil.
+func toMap(raw json.RawMessage) (map[string]interface{}, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	var m map[string]interface{}
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil, fmt.Errorf("failed to parse response: %w", err)
+	}
+	return m, nil
+}
+
+func ctx() context.Context { return context.Background() }
